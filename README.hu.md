@@ -13,10 +13,18 @@
 
 # M.E.D.V.E. Arcade
 
-**Aktuális verzió: 4.62.2** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
+**Aktuális verzió: 4.63.0** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
 
 Telepíthető (PWA) játékgyűjtemény katonai témájú mini-játékokkal:
 M.E.D.V.E. H.A.R.C., Meat Grinder, Gidrán Terep, Gidrán Konvoj, Rába Rakodó, SERE Kitörés, Tüzér Kassza, Shot&Run, Tüzér Derby.
+
+**v4.63.0:** **Tüzér Kassza – kezelés és látvány.** Csak a kinézet és a játékélmény változott; a `firestore.rules` és a szerverre küldött adatok nem.
+- **Aktív fül:** a nyitott lap füle kiemelkedik, arany keretet és fölötte kis nyilat kap. A lap alulról becsúszik, a tetején fogantyú van: **lefelé húzva bezárul** (a fogantyúra koppintva is).
+- **Pörgő számlálók:** a ZSEB és az ÜTEG összege felfelé/lefelé pörög, nem ugrik. **ÜTEGBE TOL**-kor a bankók átrepülnek a fenti ÜTEG-számlálóba, ami felvillan.
+- **Kombó-fokozatok:** a kombósávon I / II / III (MAX) határ látszik. Fokozatváltáskor nagy felirat, emelkedő hang és erősödő rezgés jön, II-től a sáv izzik.
+- **Napi küldetések láthatóbban:** a 🎖️ Érdemek fülön „x/3” jelző mutatja a teljesítettek számát, és értesítés jön, ha egy küldetés átvehető.
+- **„Amíg nem voltál itt” kártya:** legalább 10 perc távollét után összesítő jelenik meg: a hadtáp termelése, a várakozó pénz-gépágyú, a napi doboz vagy az ingyen sorsjegy, a nyitott küldetések és a befizetők versenyében elért helyezés változása.
+- **📱 Kijelző és kezelés** (Fejlesztés fül alján): **Nagy gombok (egykezes mód)** – nagyobb fülsor és ÜTEGBE TOL gomb; **Alsó menü feljebb** (KI / +16 / +32 / +48 px) azokra a telefonokra, amelyek rosszul jelzik a rendszersávot. A beállítások csak a telefonon tárolódnak.
 
 **v4.62.2:** **Tüzér Kassza – az alsó menü nem csúszik a telefon rendszersávja alá.** Androidon (Chrome 135+) a lap a navigációs sáv alá rajzolódik, és a „biztonsági alsó sáv” értéke a böngésző alsó sávja szerint ugrál (időnként 0) – ilyenkor a rendszer menüje eltakarta a Fejlesztés / Piac / Bankók / Ajándék / Érdemek / Ütegek füleket. Most a Kassza alsó elemei (fülsor, ÜTEGBE TOL, ULTRA csúszka, Pénzverde gomb, lapok) a dinamikus érték, a nem ugráló `safe-area-max-inset-bottom` és a ténylegesen látható alj közül a legnagyobbhoz igazodnak; elforgatás, teljes képernyőből kilépés és háttérből visszatérés után újramérünk, és a köteg/kassza elrendezése is újraszámolódik. Rendszersáv nélküli telefonon semmi sem változik. A `firestore.rules` nem változott.
 
