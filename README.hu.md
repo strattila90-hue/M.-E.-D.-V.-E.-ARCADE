@@ -13,10 +13,12 @@
 
 # M.E.D.V.E. Arcade
 
-**Aktuális verzió: 4.62.1** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
+**Aktuális verzió: 4.62.2** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
 
 Telepíthető (PWA) játékgyűjtemény katonai témájú mini-játékokkal:
 M.E.D.V.E. H.A.R.C., Meat Grinder, Gidrán Terep, Gidrán Konvoj, Rába Rakodó, SERE Kitörés, Tüzér Kassza, Shot&Run, Tüzér Derby.
+
+**v4.62.2:** **Tüzér Kassza – az alsó menü nem csúszik a telefon rendszersávja alá.** Androidon (Chrome 135+) a lap a navigációs sáv alá rajzolódik, és a „biztonsági alsó sáv” értéke a böngésző alsó sávja szerint ugrál (időnként 0) – ilyenkor a rendszer menüje eltakarta a Fejlesztés / Piac / Bankók / Ajándék / Érdemek / Ütegek füleket. Most a Kassza alsó elemei (fülsor, ÜTEGBE TOL, ULTRA csúszka, Pénzverde gomb, lapok) a dinamikus érték, a nem ugráló `safe-area-max-inset-bottom` és a ténylegesen látható alj közül a legnagyobbhoz igazodnak; elforgatás, teljes képernyőből kilépés és háttérből visszatérés után újramérünk, és a köteg/kassza elrendezése is újraszámolódik. Rendszersáv nélküli telefonon semmi sem változik. A `firestore.rules` nem változott.
 
 **v4.54.0:** **MEAT GRINDER (Húsdaráló) – a DroneRun helyén teljesen új játék.** Poszt-apokaliptikus, oldalnézetes „juss el a végéig” autós játék a PzH 2000-rel, zombihordákon át.
 - **Cél:** a pálya végi menedékig eljutni; 3 pálya (1200 / 2000 / 3000 m), mindegyik teljesítése nyitja a következőt. A menet véget ér, ha elfogy az üzemanyag, szétszedik a járművet, felborulsz vagy elakadsz.

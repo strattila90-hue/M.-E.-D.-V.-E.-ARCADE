@@ -2054,3 +2054,19 @@ html.tkulr,html.tkulr body{overscroll-behavior:none;overflow:hidden;touch-action
 #harc .mgfix{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0 4px;padding:10px 12px;border:1.5px solid #c0392b;border-radius:12px;background:linear-gradient(135deg,rgba(120,20,12,.55),rgba(40,8,6,.7));text-align:left}
 #harc .mgfix div{flex:1 1 200px}#harc .mgfix b{display:block;font-size:13px}#harc .mgfix span{display:block;font-size:11.5px;opacity:.85;margin-top:2px}
 #harc .mgfix .mgi{width:1.3em;height:1.3em;margin-right:6px}#harc .mgfix .mgbuy{width:auto;flex:0 0 auto;padding:8px 14px}
+/* v4.62.2 – Tüzér Kassza: az alsó menü nem csúszik a telefon rendszersávja alá.
+   Androidon (Chrome 135+, viewport-fit=cover) a lap a navigációs sáv alá rajzolódik, és az env(safe-area-inset-bottom)
+   értéke dinamikusan 0 és a sávmagasság között ugrál (a böngésző alsó „álla” szerint). Ezért a Kassza alsó elemei egy közös
+   --tksab értéket kapnak: a dinamikus inset, a nem ugráló safe-area-max-inset-bottom és a JS-ből mért, ténylegesen
+   látható alj (--vvgap) közül a legnagyobb. A fülsor háttere lenyúlik a rendszersáv alá, a gombok mindig fölötte maradnak. */
+#harc{--tksab:max(env(safe-area-inset-bottom,0px),env(safe-area-max-inset-bottom,0px),var(--vvgap,0px))}
+#harc .tkwrap .tknav{padding-bottom:calc(6px + var(--tksab))}
+#harc .tkwrap .tkpush{bottom:calc(66px + var(--tksab))}
+#harc .tkwrap .tkultra{bottom:calc(66px + var(--tksab))}
+#harc .tkwrap .tkmint{bottom:calc(122px + var(--tksab))}
+#harc .tkwrap .tksheet{bottom:calc(58px + var(--tksab));max-height:min(66%,calc(100% - 132px - var(--tksab)))}
+#harc .tkuhint{padding-bottom:var(--tksab)}
+/* a fülsor alatti sáv (ha van) a menü színével olvad össze, ne a vászon látsszon át alatta */
+#harc .tkwrap .tknav::after{content:"";position:absolute;left:0;right:0;top:100%;height:60px;background:#0b0f08;pointer-events:none}
+/* érintésre ne induljon böngészős görgetés/frissítés a fülsoron – ez is a rendszersáv-ugrálást okozhatja */
+#harc .tkwrap .tknav,#harc .tkwrap .tknav button{touch-action:manipulation;overscroll-behavior:none}

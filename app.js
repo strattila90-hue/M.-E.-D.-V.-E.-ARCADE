@@ -50,7 +50,7 @@ const budDayN=t=>{const p=budParts(t);return Math.round(Date.UTC(p.y,p.m-1,p.d)/
 function budMonthEnd(){const t=srvNow(),p=budParts(t),off=Date.UTC(p.y,p.m-1,p.d,p.h,p.mi)-Math.floor(t/6e4)*6e4;return Date.UTC(p.y,p.m,1)-off}
 
 /* ===== M.E.D.V.E. Arcade – játékgyűjtemény becenév+jelszó fiókkal és élő közös ranglistával (Firebase). ===== */
-const APP_VER='4.62.1',APP_DATE='2026.11.26.';
+const APP_VER='4.62.2',APP_DATE='2026.11.30.';
 let MODE='local',DB=null,UID=null,USERDOC=null,FS=null,ROLE=null,REALROLE=null,VIEWAS=null;
 const S={users:{}};const arr=c=>Object.values(S[c]||{});const V={};const STATUS={ok:['','ok']};
 function render(){}function scheduleRender(){}function isTech(){return false}const gamesOn=()=>true;
@@ -2574,7 +2574,7 @@ function tkOpen(){const el=$('#harc');el.hidden=false;document.body.classList.ad
   TK.key=e=>{if(e.type==='keydown'&&(e.key===' '||e.key==='Enter')){e.preventDefault();tkTap(TK.W/2,tkLay(TK.W,TK.H).cy)}if(e.type==='keydown'&&e.key==='ArrowUp')tkPush()};addEventListener('keydown',TK.key);addEventListener('keyup',TK.key);
   clkReady(tkClockFix);
   if(!TK.uteg)tkStartScreen();else $('#tkStart').hidden=true;
-  playCount('kassza');tkMusic(true);TK.last=performance.now();TK.raf=requestAnimationFrame(tkLoop);TK.saveI=setInterval(()=>{tkSave();tkSync()},5000)}
+  playCount('kassza');tkMusic(true);TK.last=performance.now();TK.raf=requestAnimationFrame(tkLoop);TK.pbTop=null;requestAnimationFrame(gSafeBottom);TK.saveI=setInterval(()=>{tkSave();tkSync();gSafeBottom()},5000)}
 function tkStartScreen(){const s=$('#tkStart');s.hidden=false;s.innerHTML=`<h3>Tüzér Kassza</h3><p>Koppints vagy pöccints – a lenti köteg legfelső bankója a lőszerládás kasszatálcára repül, az értéke a zsebedbe kerül. A zsebedben gyűlő pénzt az <b>⇡ ÜTEGBE TOL</b> gombbal teszed az <b>ütegkasszába</b>, ez számít a ranglistán. Óránként egyszer megérkezik a <b>💸 pénz-gépágyú</b> is: tartsd nyomva! A <b>Pénzverdében</b> gyárthatod le a következő pénznemet (1 → 10 → 100 … 1 milliárd Ft, majd a rendfokozat-jegyek: Őrmestertől Alezredesig, Osztályparancsnoki, Tüzér Rettenet és a legfelső, a <b>Szent Borbála-jegy</b> – oda kb. fél év eljutni), a <b>Piacon</b> NATO-szintű felszerelést, drónt, járművet és bázisfejlesztést veszel – mind látszik a bázisodon. A <b>🎁 Ajándék</b> fülön napi doboz és kaparós sorsjegy vár, időnként ejtőernyős csomag is érkezik.</p>${tkRulesHTML()}<div class="dinfo"><b>Melyik ütegbe gyűjtesz?</b></div><div class="tkutegs">${TK_UTEG.map(u=>`<button type="button" class="tkbtn tkubtn" data-u="${u}" data-st="--uc:${tkUC(u)[0]};--ut:${tkUC(u)[1]}">${u}</button>`).join('')}</div><p class="hint">Később az Ütegek fülön átigazolhatsz.</p>`;
   s.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{TK.uteg=b.dataset.u;tkSave();tkSync('now');s.hidden=true;toast(`🏆 ${TK.uteg} – gyűjtsünk!`)})}
 function tkClose(){if(TK.ultra)return;/* gyerekzár alatt nem zárható be */try{TK.mgHold=null;tkGunSnd(false);if(TK.spin)tkSpinEnd();tkMusic(false);TK.run=false;clearInterval(TK.saveI);tkSave();tkSync('now')}catch(e){}gClose(TK)}
@@ -4493,7 +4493,16 @@ function gRefitAll(){const h=document.getElementById('harc');if(!h||h.hidden)ret
   const dc=document.getElementById('dCv');if(dc){const dpr=Math.min(2,devicePixelRatio||1),r=dc.getBoundingClientRect();if(r.width>0&&(Math.abs(r.width-DR.W)>1||Math.abs(r.height-DR.H)>1)){dc.width=r.width*dpr;dc.height=r.height*dpr;Object.assign(DR,{W:r.width,H:r.height,dpr})}}
   for(const [id,S] of [['gtCv',GT],['gvCv',GV],['tkCv',TK]]){const c=document.getElementById(id);if(!c)continue;const r=c.getBoundingClientRect();if(r.width>0&&(Math.abs(r.width-S.W)>1||Math.abs(r.height-S.H)>1)){const n=gCanvas('#'+id);S.W=n.W;S.H=n.H;S.dpr=n.dpr;if(S.cv!==undefined)S.cv=n.cv}}
 }catch(e){console.warn('refit',e)}}
-{let t=0;const go=()=>{clearTimeout(t);t=setTimeout(gRefitAll,160)};addEventListener('resize',go);if(window.visualViewport)visualViewport.addEventListener('resize',go)}
+/* v4.62.2: a ténylegesen látható alj mérése (Tüzér Kassza alsó menüje). Ha a játékréteg alja túllóg a látható
+   területen (böngészősáv, teljes képernyőből kilépés, elforgatás után késve frissülő méret), a különbséget --vvgap-ként
+   adjuk át a CSS-nek; ha az alsó gombok helye változik, a vászon elrendezése (köteg, kassza) újraszámolódik. */
+function gSafeBottom(){const h=document.getElementById('harc');if(!h)return;let g=0;const vv=window.visualViewport;
+  if(vv&&!h.hidden){const r=h.getBoundingClientRect();g=Math.round(r.bottom-(vv.offsetTop+vv.height));if(!(g>2&&g<200))g=0}
+  const v=g+'px';if(h.style.getPropertyValue('--vvgap')!==v)h.style.setProperty('--vvgap',v);
+  try{const b=h.querySelector('.tkpush');if(b&&typeof TK!=='undefined'&&TK.run){const t=Math.round(b.getBoundingClientRect().top);if(t!==TK.pbTop){TK.pbTop=t;TK.lay=null}}}catch(e){}}
+{let t=0;const go=()=>{clearTimeout(t);t=setTimeout(()=>{gSafeBottom();gRefitAll();gSafeBottom()},160)};addEventListener('resize',go);addEventListener('orientationchange',go);
+  document.addEventListener('fullscreenchange',go);document.addEventListener('webkitfullscreenchange',go);document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});
+  if(window.visualViewport){visualViewport.addEventListener('resize',go);visualViewport.addEventListener('scroll',go)}}
 
 /* ===== lustán betöltött játékmodulok: a SERE és a Shot&Run külön fájlban van, így a kezdőlap sokkal gyorsabban indul.
    A kezdőlap után a háttérben előre letöltődnek (és a service worker offline is tárolja őket), így a megnyitásuk azonnali. ===== */
