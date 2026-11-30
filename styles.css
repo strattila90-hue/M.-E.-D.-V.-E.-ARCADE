@@ -2054,3 +2054,66 @@ html.tkulr,html.tkulr body{overscroll-behavior:none;overflow:hidden;touch-action
 #harc .mgfix{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0 4px;padding:10px 12px;border:1.5px solid #c0392b;border-radius:12px;background:linear-gradient(135deg,rgba(120,20,12,.55),rgba(40,8,6,.7));text-align:left}
 #harc .mgfix div{flex:1 1 200px}#harc .mgfix b{display:block;font-size:13px}#harc .mgfix span{display:block;font-size:11.5px;opacity:.85;margin-top:2px}
 #harc .mgfix .mgi{width:1.3em;height:1.3em;margin-right:6px}#harc .mgfix .mgbuy{width:auto;flex:0 0 auto;padding:8px 14px}
+/* v4.62.2 – Tüzér Kassza: az alsó menü nem csúszik a telefon rendszersávja alá.
+   Androidon (Chrome 135+, viewport-fit=cover) a lap a navigációs sáv alá rajzolódik, és az env(safe-area-inset-bottom)
+   értéke dinamikusan 0 és a sávmagasság között ugrál (a böngésző alsó „álla” szerint). Ezért a Kassza alsó elemei egy közös
+   --tksab értéket kapnak: a dinamikus inset, a nem ugráló safe-area-max-inset-bottom és a JS-ből mért, ténylegesen
+   látható alj (--vvgap) közül a legnagyobb. A fülsor háttere lenyúlik a rendszersáv alá, a gombok mindig fölötte maradnak. */
+#harc{--tksab:calc(max(env(safe-area-inset-bottom,0px),env(safe-area-max-inset-bottom,0px),var(--vvgap,0px)) + var(--tklift,0px))}
+#harc .tkwrap .tknav{padding-bottom:calc(6px + var(--tksab))}
+#harc .tkwrap .tkpush{bottom:calc(66px + var(--tksab))}
+#harc .tkwrap .tkultra{bottom:calc(66px + var(--tksab))}
+#harc .tkwrap .tkmint{bottom:calc(122px + var(--tksab))}
+#harc .tkwrap .tksheet{bottom:calc(58px + var(--tksab));max-height:min(66%,calc(100% - 132px - var(--tksab)))}
+#harc .tkuhint{padding-bottom:var(--tksab)}
+/* a fülsor alatti sáv (ha van) a menü színével olvad össze, ne a vászon látsszon át alatta */
+#harc .tkwrap .tknav::after{content:"";position:absolute;left:0;right:0;top:100%;height:60px;background:#0b0f08;pointer-events:none}
+/* érintésre ne induljon böngészős görgetés/frissítés a fülsoron – ez is a rendszersáv-ugrálást okozhatja */
+#harc .tkwrap .tknav,#harc .tkwrap .tknav button{touch-action:manipulation;overscroll-behavior:none}
+/* v4.63 – Tüzér Kassza: kezelés és látvány */
+/* aktív fül: kiemelve, arany kerettel, fölötte kis nyíl a lap felé */
+#harc .tkwrap .tknav button{transition:transform .15s var(--tk-ease),box-shadow .15s,filter .15s}
+#harc .tkwrap .tknav button.on{transform:translateY(-4px);filter:brightness(1.18) saturate(1.1);box-shadow:0 0 0 2.5px var(--tk-gold),0 0 14px rgba(242,201,76,.55),inset 0 1px 0 rgba(255,255,255,.3),0 4px 0 #0a0d07}
+#harc .tkwrap .tknav button.on b{color:#ffe08a}
+#harc .tkwrap .tknav button.on::before{content:"";position:absolute;left:50%;top:-11px;margin-left:-7px;border:7px solid transparent;border-bottom-color:var(--tk-gold);border-top:0;width:0;height:0;background:none;box-shadow:none;animation:none}
+#harc .tkwrap .tknav button.badge.on::before{content:'!';left:auto;right:6px;top:4px;margin:0;width:16px;height:16px;border:0;background:#ff3b30}
+/* napi küldetés jelző az Érdemek fülön */
+#harc .tknav .tkdmc{position:absolute;left:3px;top:3px;min-width:22px;padding:1px 3px;border-radius:7px;background:rgba(10,14,8,.85);color:#ffe08a;font:800 9px/12px system-ui,sans-serif;font-style:normal;letter-spacing:0;box-shadow:0 0 0 1px rgba(242,201,76,.6);pointer-events:none}
+#harc .tknav .tkdmc.full{background:#2f7a2f;color:#fff;box-shadow:0 0 0 1px #9fe09f}
+/* a lap alulról becsúszik; lehúzható fogantyú; húzás közben követi az ujjat */
+@keyframes tksheetin{from{transform:translateY(40px);opacity:.3}to{transform:none;opacity:1}}
+#harc .tkwrap .tksheet:not([hidden]){animation:tksheetin .24s var(--tk-ease)}
+#harc .tkwrap .tksheet{transition:transform .2s var(--tk-ease);overscroll-behavior:contain}
+#harc .tkwrap .tksheet.drag{transition:none}
+#harc .tksheet .tkgrab{display:block;width:100%;height:16px;margin:-8px 0 2px;padding:0;border:0;background:none;position:relative;cursor:grab}
+#harc .tksheet .tkgrab::after{content:"";position:absolute;left:50%;top:5px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:rgba(242,201,76,.55)}
+/* befizetéskor a fenti ÜTEG-számlálóba repülő bankók, és a számláló felvillanása */
+#harc .tkfly{position:absolute;left:0;top:0;margin:-12px 0 0 -12px;z-index:20;font-size:22px;font-style:normal;line-height:1;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+@keyframes tkbump{0%{transform:scale(1)}35%{transform:scale(1.14);box-shadow:0 0 0 2px #ffe08a,0 0 22px rgba(255,224,138,.9)}100%{transform:scale(1)}}
+#harc .tkchip.tkbump{animation:tkbump .5s var(--tk-ease)}
+/* „Amíg nem voltál itt” összesítő */
+#harc .tkaway{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,7,3,.62);animation:tkawin .25s ease-out}
+#harc .tkaway.out{opacity:0;transition:opacity .2s}
+@keyframes tkawin{from{opacity:0}to{opacity:1}}
+@keyframes tkawpop{from{transform:translateY(18px) scale(.94)}to{transform:none}}
+#harc .tkawc{width:min(360px,100%);box-sizing:border-box;background:linear-gradient(#26301b,#11170c);border:2px solid var(--tk-gold);border-radius:16px;padding:14px 14px 16px;color:#f3ecd4;box-shadow:0 18px 40px rgba(0,0,0,.6);animation:tkawpop .32s var(--tk-ease);text-align:center}
+#harc .tkawc h4{margin:0;font:400 22px var(--f-display,Anton,Impact,sans-serif);letter-spacing:.05em;color:#ffe08a;text-shadow:2px 2px 0 #000}
+#harc .tkawc .tkawt{display:block;font:600 12px system-ui,sans-serif;opacity:.75;margin:2px 0 10px}
+#harc .tkawc ul{list-style:none;margin:0 0 14px;padding:0;text-align:left;display:grid;gap:7px}
+#harc .tkawc li{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.3);border:1px solid var(--tk-line);border-radius:11px;padding:8px 10px;font:13px system-ui,sans-serif}
+#harc .tkawc li i{font-style:normal;font-size:22px;flex:0 0 auto}
+#harc .tkawc li small{display:block;font-size:11px;opacity:.72;margin-top:1px}
+#harc .tkawc .tkbtn{width:100%;padding:11px;font:400 17px var(--f-display,Anton,Impact,sans-serif);letter-spacing:.05em;background:linear-gradient(#ffe08a,#c9a227);color:#2a1c04;border:2px solid #111;box-shadow:3px 3px 0 #111}
+/* beállítás-kapcsolók a Fejlesztés lapon */
+#harc .tkrow button.tktog{min-width:74px;background:linear-gradient(#4a5434,#2c331f);color:#e8e2c0;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 0 #0a0d07}
+#harc .tkrow button.tktog.on{background:linear-gradient(#8fe08f,#2f7a2f);color:#fff;text-shadow:1px 1px 0 #000}
+/* nagy gombok (egykezes mód) */
+#harc.tkxl .tkwrap .tknav button{min-height:64px;font-size:22px}
+#harc.tkxl .tkwrap .tknav button b{font-size:11px}
+#harc.tkxl .tkwrap .tkpush{bottom:calc(80px + var(--tksab));padding:12px 18px 12px 26px;font-size:19px}
+#harc.tkxl .tkwrap .tkpush small{font-size:11px}
+#harc.tkxl .tkwrap .tkultra{bottom:calc(80px + var(--tksab))}
+#harc.tkxl .tkwrap .tkmint{bottom:calc(140px + var(--tksab));font-size:14px;padding:11px 14px}
+#harc.tkxl .tkwrap .tksheet{bottom:calc(72px + var(--tksab))}
+@media (max-width:360px){#harc.tkxl .tkwrap .tknav button b{font-size:9.5px}}
+@media (prefers-reduced-motion:reduce){#harc .tkwrap .tksheet:not([hidden]),#harc .tkaway,#harc .tkawc,#harc .tkchip.tkbump{animation:none!important}#harc .tkwrap .tknav button.on{transform:none}}
