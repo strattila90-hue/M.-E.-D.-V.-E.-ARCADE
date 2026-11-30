@@ -13,10 +13,17 @@
 
 # M.E.D.V.E. Arcade
 
-**Aktuális verzió: 4.63.0** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
+**Aktuális verzió: 4.64.0** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
 
 Telepíthető (PWA) játékgyűjtemény katonai témájú mini-játékokkal:
 M.E.D.V.E. H.A.R.C., Meat Grinder, Gidrán Terep, Gidrán Konvoj, Rába Rakodó, SERE Kitörés, Tüzér Kassza, Shot&Run, Tüzér Derby.
+
+**v4.64.0:** **Tüzér Kassza – Félkarú Szakaszvezető, tét nélküli jutalomautomata.** A `firestore.rules` nem változott; minden állapot a Kassza helyi mentésében van.
+- **Bal fent mini gép LŐSZER-mérővel:** futófényes tábla, 3 kis henger, kar, piros jelző a pörgetések számával. Koppintásra megnyílik a nagy gép.
+- **Tét nincs:** pörgetést nem lehet venni, pénzt vagy zsetont feltenni sem. A mérő a játékkal töltődik: **300 koppintás** = 1 pörgetés, **ÜTEGBE TOL** +25% (legfeljebb 20 mp-enként), **MAX (III-as) kombó** +20% (legfeljebb 10 mp-enként), **napi küldetés átvétele** +1 pörgetés. Egyszerre legfeljebb 3 pörgetés lehet nálad; új játékos 1 ajándék pörgetéssel indul.
+- **A nagy gép:** olajzöld lőszerláda-szekrény, bordó fényreklám szakaszvezetői rangjelzéssel és futó izzókkal, 3 henger, nyerővonal. A **kar egy tüzérségi lövedék**: lehúzható, rá is lehet koppintani, vagy a „HÚZD MEG A KART!” gombbal indul. Hengerkattogás, megállási puffanás, rezgés; nyereménynél villogó izzók és érmezápor.
+- **Nyeremények** (a koppintásértékhez igazodnak, a zsebbe kerülnek): 2 egyforma 15× (30%), 3 egyforma 💵/💣/🎖️/🛡️ 100× (8%), 3 🎫 Golden Ticket – 15 mp dupla bevétel (3%), 3 💸 azonnali pénz-gépágyú, ha már vár egy, akkor 300× (2%), **3 Szent Borbála főnyeremény: 1000× + 1 ingyen sorsjegy (0,5%)**. Vesztes pörgetésnél (csőtorlódás) a mérő 25%-a visszatöltődik. Zsetont a gép nem ad.
+- **Tisztességes:** az eredményt a kar meghúzásakor egy rögzített esélytábla dönti el, ez a gép alatt meg is nézhető. Nincs mesterséges „majdnem nyert” megállás. Gyerekzár (ULTRA) alatt a gép nem indul.
 
 **v4.63.0:** **Tüzér Kassza – kezelés és látvány.** Csak a kinézet és a játékélmény változott; a `firestore.rules` és a szerverre küldött adatok nem.
 - **Aktív fül:** a nyitott lap füle kiemelkedik, arany keretet és fölötte kis nyilat kap. A lap alulról becsúszik, a tetején fogantyú van: **lefelé húzva bezárul** (a fogantyúra koppintva is).

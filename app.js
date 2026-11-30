@@ -50,7 +50,7 @@ const budDayN=t=>{const p=budParts(t);return Math.round(Date.UTC(p.y,p.m-1,p.d)/
 function budMonthEnd(){const t=srvNow(),p=budParts(t),off=Date.UTC(p.y,p.m-1,p.d,p.h,p.mi)-Math.floor(t/6e4)*6e4;return Date.UTC(p.y,p.m,1)-off}
 
 /* ===== M.E.D.V.E. Arcade – játékgyűjtemény becenév+jelszó fiókkal és élő közös ranglistával (Firebase). ===== */
-const APP_VER='4.63.0',APP_DATE='2026.11.30.';
+const APP_VER='4.64.0',APP_DATE='2026.11.30.';
 let MODE='local',DB=null,UID=null,USERDOC=null,FS=null,ROLE=null,REALROLE=null,VIEWAS=null;
 const S={users:{}};const arr=c=>Object.values(S[c]||{});const V={};const STATUS={ok:['','ok']};
 function render(){}function scheduleRender(){}function isTech(){return false}const gamesOn=()=>true;
@@ -2328,12 +2328,12 @@ function tkDM(){if(TK.dm&&!CLK.ok)return TK.dm;const d=tkToday();if(TK.dm&&TK.dm
   TK.dm={d,list:pool.map(t=>({k:t.k,goal:t.g(),base:t.abs?0:t.m(),done:0}))};TK.bestCombo=0;tkSave();return TK.dm}
 function tkDmProg(q){const t=TK_DMT.find(x=>x.k===q.k);return Math.max(0,t.m()-q.base)}
 const tkDmRw=()=>Math.max(500,TK_DEN[TK.den].v*300);
-function tkDmClaim(i){if(!CLK.ok){clkSync();toast('🌐 Pontos idő kell – kapcsolódj a netre.');return}const D=tkDM(),q=D.list[i];if(!q||q.done||tkDmProg(q)<q.goal||D.d!==tkToday())return;q.done=1;const rw=tkDmRw();TK.pocket+=rw;TK.earned+=rw;tkKaching();toast(`📅 Napi küldetés teljesítve: +${tkFmt(rw)} Ft`);
+function tkDmClaim(i){if(!CLK.ok){clkSync();toast('🌐 Pontos idő kell – kapcsolódj a netre.');return}const D=tkDM(),q=D.list[i];if(!q||q.done||tkDmProg(q)<q.goal||D.d!==tkToday())return;q.done=1;const rw=tkDmRw();TK.pocket+=rw;TK.earned+=rw;tkKaching();toast(`📅 Napi küldetés teljesítve: +${tkFmt(rw)} Ft · 🎰 +1 pörgetés`);tkSlFill(1);
   if(D.list.every(x=>x.done)&&TK.lastDm!==D.d){const yd=tkYday();TK.streak=TK.lastDm===yd?(TK.streak||0)+1:1;TK.lastDm=D.d;const b=rw*2*Math.min(7,TK.streak);TK.pocket+=b;toast(`🔥 Mind a 3 kész! ${TK.streak}. napos sorozat: +${tkFmt(b)} Ft bónusz`)}tkSave();tkSheetRender()}
 function tkDmHTML(){const D=tkDM();return `<h4>📅 Napi küldetések</h4><p class="hint">Éjfélkor újak jönnek. Mind a 3 teljesítése sorozat-bónuszt ad (most: ${TK.streak||0} nap).</p>`+D.list.map((q,i)=>{const t=TK_DMT.find(x=>x.k===q.k),p=Math.min(q.goal,tkDmProg(q)),ok=p>=q.goal;return `<div class="tkrow"><div><b>${q.done?'✅':'🎯'} ${t.n(q.goal)}</b><small>${tkFmt(p)} / ${tkFmt(q.goal)} · jutalom: ${tkFmt(tkDmRw())} Ft</small><span class="tkbar"><i data-st="width:${Math.min(100,p/q.goal*100)}%"></i></span></div><button type="button" data-dmc="${i}" ${q.done||!ok?'disabled':''}>${q.done?'KÉSZ':'Átvesz'}</button></div>`}).join('')}
 // ---- állapot ----
 function tkLoad(){let s={};try{s=JSON.parse(localStorage.getItem(TK_KEY)||'{}')}catch(e){}let mig=false;if(s&&s.uteg!==undefined&&s.ver!==TK_VER){mig=true;s={uteg:s.uteg}}
-  Object.assign(TK,{ver:TK_VER,pocket:0,given:0,earned:0,taps:0,den:0,tickets:0,upg:{tap:0,auto:0,crit:0,combo:0},own:{},uteg:'',lastT:0,synced:0,wgSynced:null,dm:null,wk:'',wg:0,streak:0,lastDm:'',gift:{d:'',n:0},spinT:0,spins:0,gifts:0,denT:0,mg:null},s);TK.gift=Object.assign({d:'',n:0},TK.gift||{});TK.flight=null;TK.upg=Object.assign({tap:0,auto:0,crit:0,combo:0},TK.upg||{});TK.own=TK.own||{};
+  Object.assign(TK,{ver:TK_VER,pocket:0,given:0,earned:0,taps:0,den:0,tickets:0,upg:{tap:0,auto:0,crit:0,combo:0},own:{},uteg:'',lastT:0,synced:0,wgSynced:null,dm:null,wk:'',wg:0,streak:0,lastDm:'',gift:{d:'',n:0},spinT:0,spins:0,gifts:0,denT:0,mg:null,sl:null},s);TK.gift=Object.assign({d:'',n:0},TK.gift||{});TK.flight=null;TK.upg=Object.assign({tap:0,auto:0,crit:0,combo:0},TK.upg||{});TK.own=TK.own||{};
   // A mentett állapot hibás számot is tartalmazhat (null, NaN, szöveg). Ezt nem küldjük a szervernek.
   for(const k of ['pocket','given','earned','taps','den','tickets','wg','streak','spinT','spins','gifts','denT']){const x=Number(TK[k]);TK[k]=Number.isFinite(x)?x:0}
   {const m=TK.mg;TK.mg=m&&typeof m==='object'?{n:Number(m.n)||0,have:m.have?1:0,fuel:Math.max(0,Math.min(TK_MG_T,Number(m.fuel)||0)),paid:m.paid?1:0}:null;if(TK.mg&&TK.mg.have&&TK.mg.fuel<=0)TK.mg.have=0}
@@ -2343,7 +2343,7 @@ function tkLoad(){let s={};try{s=JSON.parse(localStorage.getItem(TK_KEY)||'{}')}
 function tkClockFix(){if(!TK.run)return;const now=srvNow(),td=tkToday();if((TK.spinT||0)>now)TK.spinT=now;if((TK.denT||0)>now)TK.denT=now;if(TK.gift&&TK.gift.d>td)TK.gift.d=td;if(TK.dm&&TK.dm.d>td)TK.dm=null;if(TK.lastDm>td)TK.lastDm=td;if(TK.wk>tkWeek())TK.wk=tkWeek();if(TK.mg&&TK.mg.n>now+2*36e5)TK.mg.n=now+Math.random()*36e5;
   const lt=TK.lastT||0;TK.lastT=now;if(lt>0&&lt<now){const away=Math.min(4*3600,(now-lt)/1000),inc=tkGearInc()+tkAutoInc();let v=0;if(away>60&&inc>0){v=inc*away*.25;TK.pocket+=v;TK.earned+=v;TK.pkDisp=TK.pocket-v;if(away<600){const vv=v;setTimeout(()=>toast(`💤 Távollétedben a hadtáp termelt: ${tkFmt(vv)} Ft`),600)}}if(away>=600)setTimeout(()=>tkAway(away,v),1400)}
   tkAdopt();tkSave();if(TK.sheet)tkSheetRender()}
-function tkSave(){try{if(CLK.ok)TK.lastT=srvNow();if(TK.given>0)localStorage.setItem('medve-tkft-best',String(Math.floor(TK.given)));const o={};for(const k of ['ver','pocket','given','earned','taps','den','tickets','upg','own','uteg','lastT','synced','wgSynced','dm','wk','wg','streak','lastDm','crits','bestCombo','gift','spinT','spins','gifts','denT','mg'])o[k]=TK[k];localStorage.setItem(TK_KEY,JSON.stringify(o))}catch(e){}}
+function tkSave(){try{if(CLK.ok)TK.lastT=srvNow();if(TK.given>0)localStorage.setItem('medve-tkft-best',String(Math.floor(TK.given)));const o={};for(const k of ['ver','pocket','given','earned','taps','den','tickets','upg','own','uteg','lastT','synced','wgSynced','dm','wk','wg','streak','lastDm','crits','bestCombo','gift','spinT','spins','gifts','denT','mg','sl'])o[k]=TK[k];localStorage.setItem(TK_KEY,JSON.stringify(o))}catch(e){}}
 // szerveren lévő (másik eszközről befizetett) értékek átvétele – különben a szabály (csak nőhet) elutasítja a mentést
 function tkAdopt(d){try{d=d||(typeof USERDOC!=='undefined'?USERDOC:null);if(!d)return;if(!TK.uteg&&d.tkUteg)TK.uteg=d.tkUteg;
   if(TK.wgSynced==null)TK.wgSynced=TK.wg||0;if(TK.synced==null)TK.synced=TK.given||0;const w=tkWeek();tkRoll(w);
@@ -2560,6 +2560,7 @@ function tkOpen(){const el=$('#harc');el.hidden=false;document.body.classList.ad
   el.innerHTML=`<div class="hbar"><div class="htitle">Tüzér <b>Kassza</b></div><div class="tkhs"><div class="tkchip p" title="Zseb – még be nem fizetett pénzed"><i>💰</i><span>ZSEB</span><b id="tkPocket">0</b><em>Ft</em></div><div class="tkchip u" id="tkUChip" title="Az üteged közös kasszája (minden ütegtárs befizetése együtt)"><i>🏆</i><span id="tkUN">ÜTEG</span><b id="tkGiven">0</b><em>Ft</em></div><div class="tkmonth" id="tkMonth"></div></div><button class="hx" id="tkClose" aria-label="Bezárás">✕</button></div>
    <div class="dwrap tkwrap"><canvas id="tkCv"></canvas>
     <div class="tkinfo" id="tkInfo"></div>
+    <button type="button" class="tkslot" id="tkSlot" aria-label="Félkarú Szakaszvezető"><span class="tkslcab"><i class="tkslmq">FÉLKARÚ SZAKASZVEZETŐ</i><span class="tkslwin"><b>💵</b><b>🎖️</b><b>💣</b></span><i class="tksllev"></i><em class="tkslcnt"></em></span><span class="tkslmeter"><i></i></span></button>
     <button type="button" class="tkmint" id="tkMint" hidden></button>
     <button type="button" class="tkpush" id="tkPush">⇡ ÜTEGBE TOL<small>zseb → ütegkassza</small></button>
     <div class="tkultra" id="tkUTrack" title="Ultra koppintás gyerekzárral – húzd jobbra a bekapcsoláshoz"><em>ULTRA KOPPINTÁS ›››</em><b class="tkukn" id="tkUKnob" aria-label="Ultra koppintás bekapcsolása: húzd jobbra">👶</b></div>
@@ -2569,15 +2570,15 @@ function tkOpen(){const el=$('#harc');el.hidden=false;document.body.classList.ad
    <div class="tkulock" id="tkULock" hidden><div class="tkuhd"><b>👶 ULTRA KOPPINTÁS</b><span>Koppints bárhová!</span></div><button type="button" class="tkuhold" id="tkUHold" aria-label="Gyerekzár feloldása: tartsd nyomva 15 másodpercig"><i>🔒</i><em id="tkUHt">15</em></button><div class="tkuhint"><b>🔒 GYEREKZÁR BEKAPCSOLVA</b><span>Feloldás: tartsd nyomva a lakatot (jobb fent) 15 mp-ig</span></div><div class="tkupin"></div><div class="tkubar" aria-hidden="true"></div><div class="tkuprog" aria-hidden="true"><div class="tkuring"><i id="tkULk">🔒</i><b id="tkUBig">15</b><small>másodperc</small></div><p id="tkUMsg">Tartsd nyomva a lakatot…</p></div></div>`;
   $('#tkClose').onclick=tkClose;$('#tkPush').onclick=()=>tkPush();$('#tkMint').onclick=tkMint;TK.ultra=false;el.classList.remove('tkul');tkUltraInit();
   el.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>tkSheet(b.dataset.tk));
-  Object.assign(TK,gCanvas('#tkCv'));TK.pop=[];TK.fx=[];TK.bump=0;TK.combo=0;TK.lastTap=0;TK.rush=0;TK.gold=null;TK.goldT=110+Math.random()*90;TK.drop=null;TK.dropT=35+Math.random()*30;TK.conf=[];TK.spin=null;TK.tapsSec=[];TK.run=true;TK.ptr={};TK.bgc=null;TK.pc={};TK.ctx=null;TK.lay=null;TK.stc=null;TK.bsc=null;TK.nsc=null;TK.rpos={};TK.pkV=-1;TK.hudT=0;TK.rings=[];TK.sp=[];TK.bs=0;TK.bv=0;TK.shake=0;TK.flash=0;TK.pkB=0;TK.pileB=0;TK.thr=[];TK.land=[];TK.stB=0;TK.stX=0;TK.skc=null;TK.gnc=null;TK.mgHold=null;TK.mgS=0;TK.mgAcc=0;TK.mgSum=0;TK.mgSumT=9;TK.mgBan=null;TK.mgOut=null;TK.mgA=null;if(!TK.mg)TK.mg={n:srvNow()+(2+Math.random()*4)*6e4,have:0,fuel:0};TK.mgIn=TK.mg.have?0:1;TK.el={pocket:$('#tkPocket'),given:$('#tkGiven'),un:$('#tkUN'),chip:$('#tkUChip'),info:$('#tkInfo'),mint:$('#tkMint'),month:$('#tkMonth'),sheet:$('#tkSheet'),navAch:el.querySelector('.tknav [data-tk=ach]'),navGift:el.querySelector('.tknav [data-tk=gift]')};
+  Object.assign(TK,gCanvas('#tkCv'));TK.pop=[];TK.fx=[];TK.bump=0;TK.combo=0;TK.lastTap=0;TK.rush=0;TK.gold=null;TK.goldT=110+Math.random()*90;TK.drop=null;TK.dropT=35+Math.random()*30;TK.conf=[];TK.spin=null;TK.tapsSec=[];TK.run=true;TK.ptr={};TK.bgc=null;TK.pc={};TK.ctx=null;TK.lay=null;TK.stc=null;TK.bsc=null;TK.nsc=null;TK.rpos={};TK.pkV=-1;TK.hudT=0;TK.rings=[];TK.sp=[];TK.bs=0;TK.bv=0;TK.shake=0;TK.flash=0;TK.pkB=0;TK.pileB=0;TK.thr=[];TK.land=[];TK.stB=0;TK.stX=0;TK.skc=null;TK.gnc=null;TK.mgHold=null;TK.mgS=0;TK.mgAcc=0;TK.mgSum=0;TK.mgSumT=9;TK.mgBan=null;TK.mgOut=null;TK.mgA=null;if(!TK.mg)TK.mg={n:srvNow()+(2+Math.random()*4)*6e4,have:0,fuel:0};TK.mgIn=TK.mg.have?0:1;TK.el={pocket:$('#tkPocket'),given:$('#tkGiven'),un:$('#tkUN'),chip:$('#tkUChip'),info:$('#tkInfo'),mint:$('#tkMint'),month:$('#tkMonth'),sheet:$('#tkSheet'),navAch:el.querySelector('.tknav [data-tk=ach]'),navGift:el.querySelector('.tknav [data-tk=gift]'),slot:$('#tkSlot')};TK.el.slot.onclick=tkSlOpen;TK.slv=null;
   const cv=TK.cv;cv.addEventListener('pointerdown',tkDown);cv.addEventListener('pointerup',tkUp);cv.addEventListener('pointercancel',tkUp);cv.addEventListener('lostpointercapture',tkUp);
   TK.key=e=>{if(e.type==='keydown'&&(e.key===' '||e.key==='Enter')){e.preventDefault();tkTap(TK.W/2,tkLay(TK.W,TK.H).cy)}if(e.type==='keydown'&&e.key==='ArrowUp')tkPush()};addEventListener('keydown',TK.key);addEventListener('keyup',TK.key);
   clkReady(tkClockFix);
   if(!TK.uteg)tkStartScreen();else $('#tkStart').hidden=true;
-  playCount('kassza');tkMusic(true);TK.last=performance.now();TK.raf=requestAnimationFrame(tkLoop);TK.pbTop=null;TK.pkDisp=null;TK.gvDisp=null;TK.ctier=0;TK.ctierFx=null;TK.dmSeen=null;tkPrefsApply();tkSheetSwipe($('#tkSheet'));requestAnimationFrame(gSafeBottom);TK.saveI=setInterval(()=>{tkSave();tkSync();gSafeBottom();tkRankSave()},5000)}
+  playCount('kassza');tkMusic(true);TK.last=performance.now();TK.raf=requestAnimationFrame(tkLoop);TK.pbTop=null;TK.pkDisp=null;TK.gvDisp=null;TK.ctier=0;TK.ctierFx=null;TK.dmSeen=null;tkPrefsApply();tkSheetSwipe($('#tkSheet'));tkSlHud();requestAnimationFrame(gSafeBottom);TK.saveI=setInterval(()=>{tkSave();tkSync();gSafeBottom();tkRankSave()},5000)}
 function tkStartScreen(){const s=$('#tkStart');s.hidden=false;s.innerHTML=`<h3>Tüzér Kassza</h3><p>Koppints vagy pöccints – a lenti köteg legfelső bankója a lőszerládás kasszatálcára repül, az értéke a zsebedbe kerül. A zsebedben gyűlő pénzt az <b>⇡ ÜTEGBE TOL</b> gombbal teszed az <b>ütegkasszába</b>, ez számít a ranglistán. Óránként egyszer megérkezik a <b>💸 pénz-gépágyú</b> is: tartsd nyomva! A <b>Pénzverdében</b> gyárthatod le a következő pénznemet (1 → 10 → 100 … 1 milliárd Ft, majd a rendfokozat-jegyek: Őrmestertől Alezredesig, Osztályparancsnoki, Tüzér Rettenet és a legfelső, a <b>Szent Borbála-jegy</b> – oda kb. fél év eljutni), a <b>Piacon</b> NATO-szintű felszerelést, drónt, járművet és bázisfejlesztést veszel – mind látszik a bázisodon. A <b>🎁 Ajándék</b> fülön napi doboz és kaparós sorsjegy vár, időnként ejtőernyős csomag is érkezik.</p>${tkRulesHTML()}<div class="dinfo"><b>Melyik ütegbe gyűjtesz?</b></div><div class="tkutegs">${TK_UTEG.map(u=>`<button type="button" class="tkbtn tkubtn" data-u="${u}" data-st="--uc:${tkUC(u)[0]};--ut:${tkUC(u)[1]}">${u}</button>`).join('')}</div><p class="hint">Később az Ütegek fülön átigazolhatsz.</p>`;
   s.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{TK.uteg=b.dataset.u;tkSave();tkSync('now');s.hidden=true;toast(`🏆 ${TK.uteg} – gyűjtsünk!`)})}
-function tkClose(){if(TK.ultra)return;/* gyerekzár alatt nem zárható be */try{TK.mgHold=null;tkGunSnd(false);if(TK.spin)tkSpinEnd();tkMusic(false);tkRankSave();TK.run=false;clearInterval(TK.saveI);tkSave();tkSync('now')}catch(e){}gClose(TK)}
+function tkClose(){if(TK.ultra)return;/* gyerekzár alatt nem zárható be */try{if(TK.slv)tkSlClose();TK.mgHold=null;tkGunSnd(false);if(TK.spin)tkSpinEnd();tkMusic(false);tkRankSave();TK.run=false;clearInterval(TK.saveI);tkSave();tkSync('now')}catch(e){}gClose(TK)}
 // ---- bevitel ----
 function tkDown(e){e.preventDefault();const r=TK.cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;TK.ptr[e.pointerId]={x,y,t:performance.now()};
   if(tkGunHit(x,y)){TK.mgHold=e.pointerId;try{TK.cv.setPointerCapture(e.pointerId)}catch(_){}return}tkPress(x,y)}
@@ -2634,18 +2635,18 @@ function tkPinHint(){return tkIOS()?'🔐 Teljes zár iPhone-on: Beállítások 
 // iOS: csípés-nagyítás és rugalmas görgetés letiltása a zár alatt
 document.addEventListener('gesturestart',e=>{if(typeof TK!=='undefined'&&TK.ultra)e.preventDefault()},{passive:false});
 document.addEventListener('touchmove',e=>{if(typeof TK!=='undefined'&&TK.ultra)e.preventDefault()},{passive:false});
-function tkUltraOn(){if(!TK.run)return;if(!TK.uteg){tkStartScreen();return}TK.ultra=true;const sh=$('#tkSheet');if(sh&&!sh.hidden)tkSheetClose();TK.ptr={};
+function tkUltraOn(){if(!TK.run)return;if(!TK.uteg){tkStartScreen();return}TK.ultra=true;const sh=$('#tkSheet');if(sh&&!sh.hidden)tkSheetClose();if(TK.slv)tkSlClose();TK.ptr={};
   const lk=$('#tkULock'),hb=$('#harc .hbar'),nv=$('#harc .tknav');if(lk){/* a felső sávot és az alsó füleket teljesen letakarjuk */lk.style.setProperty('--uh',Math.round(hb?hb.getBoundingClientRect().bottom:60)+'px');lk.style.setProperty('--un',Math.round(nv?nv.getBoundingClientRect().height:64)+'px');lk.hidden=false;const ph=lk.querySelector('.tkupin');if(ph){ph.textContent=tkPinHint();ph.classList.remove('go');void ph.offsetWidth;ph.classList.add('go')}}$('#harc').classList.add('tkul');document.documentElement.classList.add('tkulr');TK.ufsT=performance.now();tkGuardPush();tkFsOn();if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}toast('👶 Ultra koppintás + gyerekzár bekapcsolva. Feloldás: a lakat 15 mp-es nyomva tartása.')}
 function tkUltraOff(){TK.ultra=false;const lk=$('#tkULock');if(lk)lk.hidden=true;$('#harc').classList.remove('tkul');document.documentElement.classList.remove('tkulr');tkFsOff();
   /* a megmaradt csapda-bejegyzések eltávolítása (egy popstate jön, azt a vissza-kezelő átugorja) */{const n=TK.ug||0;TK.ug=0;if(n>0){TK.ugSkip=1;try{history.go(-n)}catch(e){TK.ugSkip=0}}}if(navigator.vibrate)try{navigator.vibrate([30,60,30])}catch(e){}toast('🔓 Gyerekzár feloldva')}
 function tkTap(x,y){const now=performance.now();TK.tapsSec=TK.tapsSec.filter(t=>now-t<1000);if(TK.tapsSec.length>=15)return;TK.tapsSec.push(now);
-  TK.combo=now-TK.lastTap<330?Math.min(10+TK.upg.combo*4,TK.combo+1):Math.max(0,TK.combo-3);TK.lastTap=now;TK.taps++;{const tr=tkCTier(TK.combo/(10+TK.upg.combo*4));if(tr>(TK.ctier||0))tkTierUp(tr);TK.ctier=tr}
+  TK.combo=now-TK.lastTap<330?Math.min(10+TK.upg.combo*4,TK.combo+1):Math.max(0,TK.combo-3);TK.lastTap=now;TK.taps++;tkSlFill(1/TK_SL_TAPS);{const tr=tkCTier(TK.combo/(10+TK.upg.combo*4));if(tr>(TK.ctier||0))tkTierUp(tr);TK.ctier=tr}
   const crit=Math.random()<Math.min(.2,TK.upg.crit*.01);if(crit)TK.crits=(TK.crits||0)+1;TK.bestCombo=Math.max(TK.bestCombo||0,TK.combo);const v=tkTapV()*(1+TK.combo*(.01+TK.upg.combo*.005))*(crit?5:1);tkEarn(v);
   // a pénz azonnal a zsebbe kerül; a köteg legfelső bankója/érméje elrepül a kasszatálcára (a koppintás oldala felé ívelve), a felirat a becsapódásnál pattan ki
   const L=tkLay(TK.W,TK.H);tkThrow(TK.den,v,{crit,bend:Math.max(-90,Math.min(90,(x-L.sx-(TK.stX||0))*.35))+(Math.random()-.5)*40});TK.stB=1;
   if(crit&&navigator.vibrate)try{navigator.vibrate(18)}catch(e){}tkJingle(TK.den,crit)}
 function tkPush(){const v=Math.floor(TK.pocket);if(v<1){toast('A zsebed üres – koppints a pénzre!');return}if(!TK.uteg){tkStartScreen();return}
-  TK.pocket-=v;TK.given+=v;TK.pkD=1;{tkRoll(tkWeek());TK.wg+=v}TK.flyUp={t:0,v};tkFlyChip();tkKaching();if(navigator.vibrate)try{navigator.vibrate([20,30,40])}catch(e){}
+  TK.pocket-=v;TK.given+=v;TK.pkD=1;{tkRoll(tkWeek());TK.wg+=v}TK.flyUp={t:0,v};tkFlyChip();tkKaching();{const n=performance.now();if(n-(TK.slPT||0)>2e4){TK.slPT=n;tkSlFill(.25)}}if(navigator.vibrate)try{navigator.vibrate([20,30,40])}catch(e){}
   toast(`⇡ ${tkFmt(v)} Ft az ütegkasszába – ${TK.uteg}`);tkSave();tkSync(true)}
 function tkMint(){const n=TK.den+1;if(n>=TK_DEN.length)return;if(!CLK.ok&&(TK_DEN[n].wd||(TK_DEN[n+1]&&TK_DEN[n+1].wd))){clkSync();toast('🌐 Az előléptetéshez pontos idő kell – kapcsolódj a netre, és próbáld újra.');return}const c=tkMintCost(n),wt=tkMintWait(n);if(wt>0){toast(`🎖️ Előléptetés: még ${tkLeftTxt(wt)} szolgálati idő kell a(z) ${TK_DEN[n].n} legyártásához`);return}if(TK.pocket<c){toast(`🏦 Pénzverde: a legyártáshoz ${tkFmt(c)} Ft kell`);return}TK.pocket-=c;TK.den=n;TK.denT=srvNow();TK.newDen={i:n,t:0};TK.sig='';tkKaching();tkConfetti(TK.W/2,tkLay(TK.W,TK.H).cy,70,1);
   if(SOUND&&ac()){const t=AC.currentTime;[523.25,659.25,783.99].forEach((f,k)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.05,t+.3+k*.09);g.gain.exponentialRampToValueAtTime(.001,t+.3+k*.09+.2);o.connect(g).connect(MASTER);o.start(t+.3+k*.09);o.stop(t+.3+k*.09+.22)})}tkSave();tkSheetRender()}
@@ -2682,7 +2683,7 @@ function tkFlyChip(){const b=$('#tkPush'),ch=TK.el&&TK.el.chip,h=$('#harc');if(!
     a.onfinish=()=>{e.remove();if(i===n-1)bump()};a.oncancel=()=>e.remove()}}
 // kombó-fokozatok: I (⅓), II (⅔), III (MAX) – fokozatváltáskor felirat, rezgés és emelkedő hang
 const tkCTier=k=>k>=1?3:k>=.67?2:k>=.34?1:0;
-function tkTierUp(n){TK.ctierFx={n,t:0};if(navigator.vibrate)try{navigator.vibrate([[12],[15,30,15],[25,35,25,35,40]][n-1])}catch(e){}
+function tkTierUp(n){TK.ctierFx={n,t:0};if(n===3){const t=performance.now();if(t-(TK.slCT||0)>1e4){TK.slCT=t;tkSlFill(.2)}}if(navigator.vibrate)try{navigator.vibrate([[12],[15,30,15],[25,35,25,35,40]][n-1])}catch(e){}
   if(SOUND&&ac()){const t=AC.currentTime,base=[523.25,659.25,783.99,1046.5];for(let k=0;k<=n;k++){const o=AC.createOscillator(),g=AC.createGain(),st=t+k*.06;o.type='triangle';o.frequency.value=base[k];g.gain.setValueAtTime(.045,st);g.gain.exponentialRampToValueAtTime(.001,st+.16);o.connect(g).connect(MASTER);o.start(st);o.stop(st+.18)}}}
 // napi küldetés jelző a 🎖️ Érdemek fülön (x/3), és egyszeri értesítés, ha egy küldetés teljesült (átvehető)
 function tkDmNav(D){const b=TK.el&&TK.el.navAch;if(!b||!D)return;let i=b.querySelector('.tkdmc');if(!i){i=document.createElement('i');i.className='tkdmc';b.appendChild(i)}
@@ -2697,12 +2698,174 @@ function tkAway(away,v){if(!TK.run||TK.ultra||away<600)return;const st=$('#tkSta
   if(v>0)L.push(['🏭',`A hadtáp termelt: <b>${tkFmt(v)} Ft</b>`,'a zsebedben vár']);
   if(TK.mg&&TK.mg.have)L.push(['💸','<b>Megérkezett a pénz-gépágyú!</b>','jobb lent – tartsd nyomva']);
   try{if(tkDailyCan())L.push(['🎁','<b>Napi ajándékdoboz</b> vár','Ajándék fül']);else if(tkSpinCan())L.push(['🎫','<b>Ingyen kaparós sorsjegy</b> vár','Ajándék fül'])}catch(e){}
+  try{const n=tkSl().n;if(n)L.push(['🎰',`<b>${n} pörgetés</b> vár a Félkarú Szakaszvezetőn`,'bal fent'])}catch(e){}
   try{const D=tkDM(),open=D.list.filter(q=>!q.done).length;if(open)L.push(['📅',`<b>${open} napi küldetés</b> vár rád`,'Érdemek fül'])}catch(e){}
   let old=null;try{old=JSON.parse(localStorage.getItem(TK_RKK)||'null')}catch(e){}const now=tkRankNow();
   if(old&&now&&old.r!==now.r)L.push(now.r<old.r?['📈',`Feljebb léptél: <b>${old.r}. → ${now.r}.</b> hely`,'a befizetők versenyében']:['📉',`<b>${now.r-old.r} bajtárs megelőzött</b> (${old.r}. → ${now.r}.)`,'tolj be, és vedd vissza!']);
   if(!L.length)return;const w=$('#harc .tkwrap');if(!w)return;const o=document.createElement('div');o.className='tkaway';
   o.innerHTML=`<div class="tkawc" role="dialog" aria-label="Amíg nem voltál itt"><h4>💤 Amíg nem voltál itt</h4><small class="tkawt">${tt} telt el</small><ul>${L.map(([i,a,b])=>`<li><i>${i}</i><span>${a}<small>${b}</small></span></li>`).join('')}</ul><button type="button" class="tkbtn">Gyerünk! 💪</button></div>`;
   o.onclick=e=>{if(e.target===o||e.target.closest('button')){o.classList.add('out');setTimeout(()=>o.remove(),220)}};w.appendChild(o);if(v>0)tkKaching()}
+/* ===== v4.64: FÉLKARÚ SZAKASZVEZETŐ – jutalomautomata, TÉT NÉLKÜL =====
+   - Pörgetést nem lehet venni és nem lehet rá pénzt/zsetont feltenni: a bal felső mini gép LŐSZER-mérője a játékkal töltődik
+     (300 koppintás = 1 pörgetés; ÜTEGBE TOL +25%, legfeljebb 20 mp-enként; III-as/MAX kombó +20%, legfeljebb 10 mp-enként;
+     napi küldetés átvétele +1 pörgetés). Egyszerre legfeljebb 3 pörgetés lehet nálad.
+   - Az eredményt a kar meghúzásakor egy rögzített esélytábla dönti el (lásd TK_SL_PAY), a hengerek csak megmutatják.
+     Nincs mesterséges „majdnem nyert” megállás: a vesztes pörgetés 3 különböző jelet mutat, véletlenszerűen.
+   - A nyeremény a zsebbe kerül (a ranglistára csak ÜTEGBE TOLással jut, a szerver meglévő korlátai szerint), zsetont nem ad.
+   - Minden állapot a Kassza helyi mentésében van (TK.sl) – a firestore.rules nem változik. Gyerekzár alatt a gép nem indul. */
+const TK_SL_MAX=3,TK_SL_TAPS=300;
+const TK_SL_SYM=[{e:'💵',n:'Bankó',c:['#3f8f4a','#1c4a24']},{e:'💣',n:'Gránát',c:['#6b3a2a','#2e140c']},{e:'🎖️',n:'Rendfokozat',c:['#34508f','#162447']},{e:'🛡️',n:'Páncél',c:['#5a6b6b','#232e2e']},
+  {e:'💸',n:'Gépágyú',c:['#8f7a2a','#3d3008']},{e:'🎫',n:'Golden Ticket',c:['#a8611a','#4a2506']},{e:null,n:'Szent Borbála',c:['#ffe08a','#a8780c']}];
+// a hengerszalagok sorrendje (hengerenként más, hogy pörgés közben ne egyformán fussanak)
+const TK_SL_STRIP=[[0,4,1,6,2,5,3],[2,6,0,3,5,1,4],[5,1,3,0,6,4,2]];
+// esélytábla – a súgóban is ez jelenik meg
+const TK_SL_PAY=[['jp','3 × Szent Borbála','Főnyeremény: 1000× koppintásérték + 1 ingyen sorsjegy',.005],['mg','3 × 💸','Azonnali pénz-gépágyú (ha már vár egy: 300×)',.02],['gt','3 × 🎫','Golden Ticket: 15 mp dupla bevétel',.03],
+  ['3','3 × 💵 / 💣 / 🎖️ / 🛡️','100× koppintásérték',.08],['2','Bármely 2 egyforma','15× koppintásérték',.30],['0','Csőtorlódás','A LŐSZER-mérő 25%-a visszatöltődik',.565]];
+function tkSl(){let S=TK.sl;if(!S||typeof S!=='object')S=TK.sl={f:0,n:1,tot:0,jp:0,last:null};/* új játékosnak 1 ajándék pörgetés */
+  S.f=Math.max(0,Math.min(1,Number(S.f)||0));S.n=Math.max(0,Math.min(TK_SL_MAX,Math.floor(Number(S.n)||0)));S.tot=Math.max(0,Number(S.tot)||0);S.jp=Math.max(0,Number(S.jp)||0);
+  if(!Array.isArray(S.last)||S.last.length!==3||!S.last.every(x=>Number.isInteger(x)&&x>=0&&x<7))S.last=null;return S}
+function tkSlFill(x){const S=tkSl(),n0=S.n;S.f=Math.min(S.n>=TK_SL_MAX?1:9,S.f+x);while(S.f>=1&&S.n<TK_SL_MAX){S.f-=1;S.n++}if(S.n>=TK_SL_MAX)S.f=Math.min(1,S.f);
+  if(S.n>n0){TK.slNewT=performance.now();if(navigator.vibrate)try{navigator.vibrate([15,40,15])}catch(e){}if(!$('#harc .tkslov'))toast(`🎰 Új pörgetés a Félkarú Szakaszvezetőn! (${S.n}/${TK_SL_MAX})`)}tkSlHud()}
+function tkSlRoll(){const r=Math.random(),pick=n=>Math.floor(Math.random()*n);
+  if(r<.005)return {t:'jp',s:[6,6,6]};if(r<.025)return {t:'mg',s:[4,4,4]};if(r<.055)return {t:'gt',s:[5,5,5]};
+  if(r<.135){const k=pick(4);return {t:'3',s:[k,k,k]}}
+  if(r<.435){const k=pick(7);let d;do d=pick(7);while(d===k);const s=[k,k,k];s[pick(3)]=d;return {t:'2',s}}
+  const a=[0,1,2,3,4,5,6];for(let i=a.length-1;i>0;i--){const j=pick(i+1);[a[i],a[j]]=[a[j],a[i]]}return {t:'0',s:a.slice(0,3)}}
+function tkSlPrize(o){const v=tkTapV();switch(o.t){
+  case 'jp':return {ft:v*1000,txt:'SZENT BORBÁLA!',sub:'FŐNYEREMÉNY + 1 ingyen sorsjegy',big:2};
+  case 'mg':return TK.mg&&TK.mg.have?{ft:v*300,txt:'GÉPÁGYÚ-TÁR!',sub:'már vár egy gépágyú – helyette 300×',big:1}:{gun:1,txt:'PÉNZ-GÉPÁGYÚ!',sub:'jobb lent vár – tartsd nyomva',big:1};
+  case 'gt':return {gt:1,txt:'GOLDEN TICKET!',sub:'15 mp dupla bevétel',big:1};
+  case '3':return {ft:v*100,txt:'HÁROM EGYFORMA!',sub:'100× koppintásérték',big:1};
+  case '2':return {ft:v*15,txt:'KÉT EGYFORMA',sub:'15× koppintásérték',big:0};
+  default:return {refill:.25,txt:'CSŐTORLÓDÁS',sub:'a LŐSZER-mérő 25%-a visszatöltve',big:-1}}}
+// ---- bal felső mini gép (DOM) ----
+function tkSlHud(){const b=TK.el&&TK.el.slot;if(!b)return;const S=tkSl(),f=S.n>=TK_SL_MAX?1:S.f,fs=f.toFixed(3);if(b.dataset.f!==fs){b.dataset.f=fs;b.style.setProperty('--f',fs)}
+  const c=String(S.n);if(b.dataset.n!==c){b.dataset.n=c;b.classList.toggle('slon',S.n>0);const e=b.querySelector('.tkslcnt');if(e)e.textContent=S.n>0?'×'+S.n:'';b.setAttribute('aria-label',`Félkarú Szakaszvezető – ${S.n} pörgetés (${S.n}/${TK_SL_MAX}), LŐSZER-mérő ${Math.round(f*100)}%`)}
+  const L=(S.last||[0,2,1]).join(',');if(b.dataset.l!==L){b.dataset.l=L;b.querySelectorAll('.tkslwin b').forEach((x,i)=>{const k=(S.last||[0,2,1])[i];x.textContent=TK_SL_SYM[k].e||'⛪'})}}
+// ---- szimbólum-csempék (egyszer kirajzolva, méretenként gyorsítótárazva) ----
+function tkSlTile(k,s){const C=TK.slTiles||(TK.slTiles={}),key=k+'|'+s;if(C[key])return C[key];const d=Math.min(2,devicePixelRatio||1),cv=document.createElement('canvas');cv.width=Math.ceil(s*d);cv.height=Math.ceil(s*d);const c=cv.getContext('2d');c.scale(d,d);
+  const Y=TK_SL_SYM[k],g=c.createLinearGradient(0,0,0,s);g.addColorStop(0,Y.c[0]);g.addColorStop(1,Y.c[1]);tkRRect(c,s*.08,s*.08,s*.84,s*.84,s*.16);c.fillStyle=g;c.fill();c.lineWidth=Math.max(1.5,s*.03);c.strokeStyle='rgba(0,0,0,.55)';c.stroke();
+  c.fillStyle='rgba(255,255,255,.18)';tkRRect(c,s*.12,s*.11,s*.76,s*.28,s*.12);c.fill();
+  if(Y.e){c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=s*.05;c.shadowOffsetY=s*.03;c.font=`${Math.round(s*.6)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;c.fillText(Y.e,s/2,s*.55);c.shadowColor='transparent'}
+  else{// Szent Borbála: arany érem, rajta a torony (a tüzérek védőszentjének jelképe)
+    const cx=s/2,cy=s/2,r=s*.33,rg=c.createRadialGradient(cx-r*.3,cy-r*.35,r*.1,cx,cy,r);rg.addColorStop(0,'#fff6c8');rg.addColorStop(.55,'#f2c94c');rg.addColorStop(1,'#8a5a06');c.beginPath();c.arc(cx,cy,r,0,7);c.fillStyle=rg;c.fill();c.lineWidth=s*.035;c.strokeStyle='#5a3a04';c.stroke();
+    c.fillStyle='#5a3a04';const tw=r*.62,th=r*1.05,tx=cx-tw/2,ty=cy-th*.42;c.fillRect(tx,ty,tw,th);for(let i=0;i<3;i++)c.fillRect(tx+i*tw*.4,ty-r*.16,tw*.2,r*.17);c.fillStyle='#f2c94c';c.beginPath();c.arc(cx,ty+th*.38,tw*.16,Math.PI,0);c.rect(cx-tw*.16,ty+th*.38,tw*.32,th*.2);c.fill();
+    c.fillStyle='#ffe08a';for(let i=0;i<8;i++){const a=i/8*6.283;c.fillRect(cx+Math.cos(a)*r*1.18-1,cy+Math.sin(a)*r*1.18-1,2,2)}}
+  return C[key]=cv}
+// ---- a nagy gép: megnyitás, bezárás ----
+function tkSlOpen(){if(TK.ultra||!TK.run)return;const w=$('#harc .tkwrap');if(!w||w.querySelector('.tkslov'))return;tkSheetClose();const S=tkSl();
+  const o=document.createElement('div');o.className='tkslov';
+  o.innerHTML=`<div class="tkslbox" role="dialog" aria-label="Félkarú Szakaszvezető"><button type="button" class="tkx" data-slx aria-label="Bezárás">✕</button><canvas class="tkslcv" aria-hidden="true"></canvas>
+    <button type="button" class="tkslgo" data-slgo>🎰 HÚZD MEG A KART!</button>
+    <p class="tkslinfo" data-slinfo></p>
+    <details class="tkslpay"><summary>📋 Nyereménytábla és esélyek</summary><table>${TK_SL_PAY.map(([,a,b,p])=>`<tr><th>${a}</th><td>${b}</td><td>${p>=.1?Math.round(p*100):(p*100).toFixed(1).replace('.',',')}%</td></tr>`).join('')}</table>
+    <p>Tét nincs: pörgetést nem lehet venni, a LŐSZER-mérő a játékkal töltődik – <b>300 koppintás</b> = 1 pörgetés, <b>ÜTEGBE TOL</b> +25%, <b>MAX kombó</b> +20%, <b>napi küldetés</b> +1 pörgetés. Egyszerre legfeljebb ${TK_SL_MAX} lehet nálad. A nyeremény a zsebedbe kerül; zsetont a gép nem ad.</p></details></div>`;
+  w.appendChild(o);const cv=o.querySelector('canvas'),box=o.querySelector('.tkslbox');
+  const wr=w.getBoundingClientRect(),cw=Math.floor(Math.max(240,Math.min(380,wr.width-24,(wr.height-150)/1.12))),ch=Math.round(cw*1.12),d=LOWFX?1:Math.min(2,devicePixelRatio||1);
+  box.style.setProperty('--slw',cw+'px');cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);cv.style.height=ch+'px';
+  const V=TK.slv={o,cv,c:cv.getContext('2d'),W:cw,H:ch,d,st:'idle',reels:[0,1,2].map(i=>({p:TK_SL_STRIP[i].indexOf((S.last||[0,2,1])[i])})),lev:0,levV:0,drag:null,res:null,prize:null,winT:0,coins:[],tick:0,shake:0,msgT:0,cab:null};
+  o.addEventListener('click',e=>{if(e.target===o&&V.st!=='spin')tkSlClose()});o.querySelector('[data-slx]').onclick=tkSlClose;o.querySelector('[data-slgo]').onclick=()=>tkSlPull(true);
+  cv.addEventListener('pointerdown',tkSlDown);cv.addEventListener('pointermove',tkSlMove);['pointerup','pointercancel','lostpointercapture'].forEach(t=>cv.addEventListener(t,tkSlUp));
+  tkSlInfo();V.last=performance.now();V.raf=requestAnimationFrame(tkSlLoop)}
+function tkSlClose(){const V=TK.slv;if(!V)return;if(V.st==='spin')tkSlFinish();cancelAnimationFrame(V.raf);const o=V.o;TK.slv=null;if(o){o.classList.add('out');setTimeout(()=>o.remove(),200)}tkSlHud()}
+function tkSlInfo(){const V=TK.slv;if(!V)return;const S=tkSl(),e=V.o.querySelector('[data-slinfo]'),g=V.o.querySelector('[data-slgo]');
+  if(e)e.innerHTML=S.n>0?`Pörgetés: <b>${S.n} / ${TK_SL_MAX}</b> · tét nincs, a nyeremény a zsebedbe kerül`:`Nincs pörgetésed – a LŐSZER-mérő <b>${Math.round(S.f*100)}%</b>. Koppints, tolj be az ütegbe, vigyél fel MAX kombót!`;
+  if(g){g.disabled=V.st==='spin';g.classList.toggle('empty',S.n<1);g.textContent=V.st==='spin'?'🎰 PÖRÖG…':S.n>0?'🎰 HÚZD MEG A KART!':'⛔ NINCS PÖRGETÉS'}}
+// ---- a kar: húzható (lefelé), vagy a gombbal automatikusan ----
+function tkSlLev(V){const x1=V.W*.83;return {x:x1+(V.W-x1)/2,y0:V.H*.15,y1:V.H*.6,hub:V.H*.4}}
+function tkSlDown(e){const V=TK.slv;if(!V||V.st==='spin')return;const r=V.cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,L=tkSlLev(V),ky=L.y0+V.lev*(L.y1-L.y0);
+  if(x>V.W*.8||Math.hypot(x-L.x,y-ky)<40){V.drag={y0:y,a0:V.lev,moved:0};try{V.cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()}}
+function tkSlMove(e){const V=TK.slv;if(!V||!V.drag)return;const r=V.cv.getBoundingClientRect(),y=e.clientY-r.top,L=tkSlLev(V);V.drag.moved=Math.max(V.drag.moved,Math.abs(y-V.drag.y0));V.lev=Math.max(0,Math.min(1,V.drag.a0+(y-V.drag.y0)/(L.y1-L.y0)));
+  if(V.lev>=.98&&V.st!=='spin'){V.drag=null;tkSlSpin()}}
+function tkSlUp(){const V=TK.slv;if(!V||!V.drag)return;const D=V.drag;V.drag=null;if(D.moved<6)tkSlPull(true);/* koppintás a karra = automatikus húzás */else if(V.lev>.75)tkSlSpin()}
+function tkSlPull(auto){const V=TK.slv;if(!V||V.st==='spin')return;if(tkSl().n<1){V.shake=.35;tkSlInfo();if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}return}V.auto=auto?1:0}
+// ---- pörgetés ----
+function tkSlSpin(){const V=TK.slv;if(!V||V.st==='spin')return;const S=tkSl();if(S.n<1){V.shake=.35;tkSlInfo();return}
+  S.n--;tkSlFill(0);const o=tkSlRoll();V.res=o;V.prize=tkSlPrize(o);V.st='spin';V.auto=0;V.winT=0;V.coins=[];const now=performance.now();
+  V.reels.forEach((R,i)=>{const st=TK_SL_STRIP[i],idx=st.indexOf(o.s[i]),from=R.p;R.from=from;R.to=Math.ceil(from/7)*7+7*(4+i*2)+idx;R.t0=now;R.dur=1250+i*480;R.done=false});
+  tkSlSnd('lever');if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}tkSlInfo();tkSave()}
+function tkSlFinish(){const V=TK.slv;if(!V||V.st!=='spin')return;V.reels.forEach(R=>{R.p=R.to;R.done=true});V.st='win';V.winT=0;const o=V.res,P=V.prize,S=tkSl();S.last=o.s.slice();S.tot++;
+  if(P.ft){const v=Math.floor(P.ft);TK.pocket+=v;TK.earned+=v;P.v=v}if(P.gun)tkGunGive(false);if(P.gt)TK.rush=Math.max(TK.rush||0,15);if(o.t==='jp'){TK.spins=(TK.spins||0)+1;S.jp++}if(P.refill)tkSlFill(P.refill);
+  if(P.big>=1){const n=LOWFX?18:46;for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,sp=160+Math.random()*(P.big>=2?380:240);V.coins.push({x:V.W*.415,y:V.H*.44,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:3+Math.random()*4,t:0,rot:Math.random()*6})}}
+  tkSlSnd(P.big>=2?'jp':P.big>=1?'big':P.big===0?'win':'jam');if(navigator.vibrate)try{navigator.vibrate(P.big>=2?[60,40,60,40,120]:P.big>=1?[40,30,60]:P.big===0?25:[10,30,10])}catch(e){}
+  tkSave();tkSlHud();tkSlInfo()}
+function tkSlSnd(k){if(!SOUND||!ac())return;const t=AC.currentTime,tone=(f,st,dur,type,vol)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t+st);g.gain.setValueAtTime(vol||.04,t+st);g.gain.exponentialRampToValueAtTime(.0001,t+st+dur);o.connect(g).connect(MASTER);o.start(t+st);o.stop(t+st+dur+.02);return o};
+  if(k==='tick')tone(1800+Math.random()*300,0,.025,'square',.018);
+  else if(k==='stop'){const o=tone(140,0,.12,'triangle',.09);o.frequency.exponentialRampToValueAtTime(70,t+.12)}
+  else if(k==='lever'){const o=tone(220,0,.18,'sawtooth',.05);o.frequency.exponentialRampToValueAtTime(90,t+.18);tone(900,.16,.05,'square',.03)}
+  else if(k==='jam'){const o=tone(160,0,.35,'sawtooth',.035);o.frequency.exponentialRampToValueAtTime(60,t+.35)}
+  else if(k==='win')tkKaching();else{tkFanfare(k==='jp');tkKaching()}}
+// ---- rajzolás ----
+function tkSlCab(V){if(V.cab)return V.cab;const W=V.W,H=V.H,d=V.d,cv=document.createElement('canvas');cv.width=Math.round(W*d);cv.height=Math.round(H*d);const c=cv.getContext('2d');c.scale(d,d);const x1=W*.83;
+  // szekrény: olajzöld lőszerláda-test, acél sarokvasak, szegecsek
+  let g=c.createLinearGradient(0,0,x1,0);g.addColorStop(0,'#3e4a2a');g.addColorStop(.5,'#6c7d4a');g.addColorStop(1,'#323d22');tkRRect(c,4,6,x1-8,H-12,16);c.fillStyle=g;c.fill();c.lineWidth=3;c.strokeStyle='#0e120a';c.stroke();
+  c.fillStyle='rgba(255,255,255,.07)';tkRRect(c,10,12,x1-20,H*.5,12);c.fill();
+  for(const [x,y] of [[12,14],[x1-30,14],[12,H-32],[x1-30,H-32]]){c.fillStyle='#8f9a86';tkRRect(c,x,y,18,18,3);c.fill();c.fillStyle='#4a5246';c.beginPath();c.arc(x+9,y+9,2.6,0,7);c.fill()}
+  for(let i=0;i<9;i++){c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.arc(20+i*(x1-40)/8,H*.215,1.8,0,7);c.fill()}
+  // fényreklám-tábla: bordó alap, arany keret (az izzók dinamikusak)
+  const mx=16,my=16,mw=x1-32,mh=H*.17;g=c.createLinearGradient(0,my,0,my+mh);g.addColorStop(0,'#9a1420');g.addColorStop(1,'#4a0910');tkRRect(c,mx,my,mw,mh,10);c.fillStyle=g;c.fill();c.lineWidth=3;c.strokeStyle='#e8b923';c.stroke();
+  // rendfokozat: szakaszvezető – 3 arany csík (két oldalt)
+  const chev=(cx,cy,s)=>{for(let i=0;i<3;i++){const y=cy-s*.55+i*s*.42;c.beginPath();c.moveTo(cx-s*.5,y);c.lineTo(cx,y+s*.32);c.lineTo(cx+s*.5,y);c.lineTo(cx+s*.5,y+s*.18);c.lineTo(cx,y+s*.5);c.lineTo(cx-s*.5,y+s*.18);c.closePath();c.fillStyle='#f2c94c';c.fill();c.lineWidth=1;c.strokeStyle='#5a3a04';c.stroke()}};
+  const cs=Math.min(26,mh*.42);chev(mx+cs*.85,my+mh/2,cs);chev(mx+mw-cs*.85,my+mh/2,cs);
+  c.textAlign='center';c.textBaseline='middle';const tx=mx+mw/2;c.lineJoin='round';
+  c.font=`400 ${Math.round(mh*.32)}px Anton, Impact, sans-serif`;c.lineWidth=4;c.strokeStyle='#14140f';c.strokeText('FÉLKARÚ',tx,my+mh*.32);c.fillStyle='#ffe08a';c.fillText('FÉLKARÚ',tx,my+mh*.32);
+  const f2=Math.round(Math.min(mh*.3,(mw-cs*2.4)/7.2));c.font=`400 ${f2}px Anton, Impact, sans-serif`;c.strokeText('SZAKASZVEZETŐ',tx,my+mh*.7);c.fillStyle='#fff4d0';c.fillText('SZAKASZVEZETŐ',tx,my+mh*.7);
+  // hengerablak kerete
+  const R=tkSlWin(V);c.fillStyle='#0b0f08';tkRRect(c,R.x-8,R.y-8,R.w+16,R.h+16,12);c.fill();c.lineWidth=3;c.strokeStyle='#c9a227';c.stroke();
+  // alsó panel: sárga-fekete csík + sablonfelirat
+  const sy=H*.9;c.save();tkRRect(c,12,sy,x1-24,H*.06,6);c.clip();for(let x=-20;x<x1;x+=18){c.fillStyle='#e8b923';c.beginPath();c.moveTo(x,sy);c.lineTo(x+9,sy);c.lineTo(x+9-H*.06,sy+H*.06);c.lineTo(x-H*.06,sy+H*.06);c.fill()}c.restore();
+  c.fillStyle='rgba(20,20,12,.55)';c.font=`400 ${Math.round(H*.026)}px "JetBrains Mono", ui-monospace, monospace`;c.fillText('MH · TÜZÉR · HADTÁP · 1-KARÚ',x1/2,H*.875);
+  // a kar tartósínje a szekrény jobb oldalán
+  const L=tkSlLev(V);c.fillStyle='#232a18';tkRRect(c,L.x-7,L.y0-6,14,L.y1-L.y0+12,7);c.fill();c.strokeStyle='#0e120a';c.lineWidth=2;c.stroke();
+  g=c.createLinearGradient(x1-6,0,x1+14,0);g.addColorStop(0,'#5a6450');g.addColorStop(.5,'#c9d0c0');g.addColorStop(1,'#4a5246');c.fillStyle=g;tkRRect(c,x1-10,L.hub-18,24,36,6);c.fill();c.stroke();
+  return V.cab=cv}
+function tkSlWin(V){const x1=V.W*.83;return {x:26,y:V.H*.26,w:x1-52,h:V.H*.34}}
+function tkSlLoop(now){const V=TK.slv;if(!V||!V.o.isConnected){if(V)TK.slv=null;return}const dt=Math.min(.05,(now-V.last)/1000);V.last=now;const c=V.c,W=V.W,H=V.H;
+  // kar: automatikus húzás, visszarugózás
+  if(V.auto){V.lev=Math.min(1,V.lev+dt*7);if(V.lev>=1){V.auto=0;tkSlSpin()}}else if(!V.drag){V.levV+=(-V.lev*90-V.levV*9)*dt;V.lev=Math.max(0,V.lev+V.levV*dt);if(V.lev<.002&&Math.abs(V.levV)<.05){V.lev=0;V.levV=0}}
+  // hengerek
+  if(V.st==='spin'){let all=true,tk=false;V.reels.forEach((R,i)=>{if(R.done)return;const x=Math.min(1,(now-R.t0)/R.dur),ov=.22;let p;if(x<.86){const k=x/.86;p=R.from+(R.to+ov-R.from)*(1-Math.pow(1-k,3))}else{const k=(x-.86)/.14;p=R.to+ov*(1-(1-Math.pow(1-k,2)))}
+      if(Math.floor(p)!==Math.floor(R.p))tk=true;R.p=p;if(x>=1){R.p=R.to;R.done=true;tkSlSnd('stop');if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}}else all=false});
+    if(tk&&now-V.tick>45){V.tick=now;tkSlSnd('tick')}if(all)tkSlFinish()}
+  else V.winT+=dt;
+  c.setTransform(V.d,0,0,V.d,0,0);c.clearRect(0,0,W,H);let sx=0;if(V.shake>0){V.shake=Math.max(0,V.shake-dt);sx=Math.sin(now/22)*6*V.shake/.35}c.translate(sx,0);
+  c.drawImage(tkSlCab(V),0,0,W,H);
+  // izzók a tábla körül: futófény; nyereménynél villog
+  {const mx=16,my=16,mw=W*.83-32,mh=H*.17,per=2*(mw+mh),n=Math.max(18,Math.round(per/17)),win=V.st==='win'&&V.prize&&V.prize.big>=1&&V.winT<3,ph=Math.floor(now/(win?70:120));
+    for(let i=0;i<n;i++){let s=i/n*per,x,y;if(s<mw){x=mx+s;y=my}else if((s-=mw)<mh){x=mx+mw;y=my+s}else if((s-=mh)<mw){x=mx+mw-s;y=my+mh}else{s-=mw;x=mx;y=my+mh-s}
+      const on=win?(ph+i)%2===0:(i+ph)%4===0||tkSl().n>0&&(i+ph)%4===2;c.beginPath();c.arc(x,y,3.4,0,7);c.fillStyle=on?'#fff6c8':'#7a5a10';c.fill();if(on&&!LOWFX){c.globalAlpha=.35;c.beginPath();c.arc(x,y,7,0,7);c.fillStyle='#ffd24a';c.fill();c.globalAlpha=1}}}
+  // hengerek: 3 látható sor, középen a nyerővonal
+  {const R=tkSlWin(V),gap=6,rw=(R.w-gap*2)/3,s=R.h/3;for(let i=0;i<3;i++){const x=R.x+i*(rw+gap),Rl=V.reels[i],st=TK_SL_STRIP[i];c.save();tkRRect(c,x,R.y,rw,R.h,6);c.clip();
+      let g=c.createLinearGradient(0,R.y,0,R.y+R.h);g.addColorStop(0,'#bdb497');g.addColorStop(.5,'#fffbea');g.addColorStop(1,'#bdb497');c.fillStyle=g;c.fillRect(x,R.y,rw,R.h);
+      const sp=V.st==='spin'&&!Rl.done,p=Rl.p,base=Math.floor(p),fr=p-base,ts=Math.min(rw,s)*.98;
+      for(let j=-2;j<=2;j++){const k=st[((base-j)%7+7)%7],yy=R.y+R.h/2+(j+fr)*s-ts/2;const T=tkSlTile(k,Math.round(ts));
+        if(sp&&!LOWFX){c.globalAlpha=.35;c.drawImage(T,x+(rw-ts)/2,yy-s*.18,ts,ts);c.drawImage(T,x+(rw-ts)/2,yy+s*.18,ts,ts);c.globalAlpha=1}c.drawImage(T,x+(rw-ts)/2,yy,ts,ts)}
+      g=c.createLinearGradient(0,R.y,0,R.y+R.h);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.22,'rgba(0,0,0,0)');g.addColorStop(.78,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=g;c.fillRect(x,R.y,rw,R.h);c.restore();
+      c.lineWidth=2;c.strokeStyle='#0e120a';tkRRect(c,x,R.y,rw,R.h,6);c.stroke()}
+    const win=V.st==='win'&&V.prize&&V.prize.big>=0,py=R.y+R.h/2,blink=win&&Math.floor(now/140)%2===0;c.strokeStyle=blink?'#fff4d0':'rgba(220,40,30,.85)';c.lineWidth=win?4:2.5;c.beginPath();c.moveTo(R.x-4,py);c.lineTo(R.x+R.w+4,py);c.stroke();
+    c.fillStyle='#e0443a';for(const [x,dir] of [[R.x-8,1],[R.x+R.w+8,-1]]){c.beginPath();c.moveTo(x,py-7);c.lineTo(x+dir*9,py);c.lineTo(x,py+7);c.fill()}
+    if(win&&V.res){const s2=V.res.s;for(let i=0;i<3;i++){const same=V.res.t==='2'?s2.filter(v=>v===s2[i]).length>=2:true;if(!same)continue;const x=R.x+i*(rw+gap);c.strokeStyle=`rgba(255,224,138,${(.55+.45*Math.sin(now/110)).toFixed(2)})`;c.lineWidth=3;tkRRect(c,x+3,py-s/2+3,rw-6,s-6,8);c.stroke()}}}
+  // LŐSZER-mérő + pörgetés-töltények
+  {const S=tkSl(),y=H*.665,x0=24,x1=W*.83-24,bw=(x1-x0)*.6;c.textAlign='left';c.textBaseline='middle';c.font=`400 ${Math.round(H*.032)}px Anton, Impact, sans-serif`;c.fillStyle='#ffe08a';c.fillText('LŐSZER',x0,y);
+    const bx=x0+H*.12,f=S.n>=TK_SL_MAX?1:S.f;c.fillStyle='#0b0f08';tkRRect(c,bx,y-7,bw,14,7);c.fill();if(f>.01){c.save();tkRRect(c,bx+2,y-5,Math.max(10,(bw-4)*f),10,5);c.clip();for(let x=bx-20;x<bx+bw;x+=10){c.fillStyle='#e8b923';c.fillRect(x,y-5,5,10);c.fillStyle='#ffe08a';c.fillRect(x+5,y-5,5,10)}c.restore()}c.strokeStyle='#c9a227';c.lineWidth=1.5;tkRRect(c,bx,y-7,bw,14,7);c.stroke();
+    for(let i=0;i<TK_SL_MAX;i++){const sx2=x1-(TK_SL_MAX-i)*16+4,full=i<S.n;c.fillStyle=full?'#d9a531':'rgba(0,0,0,.4)';tkRRect(c,sx2,y-9,10,16,2);c.fill();c.fillStyle=full?'#b5532a':'rgba(0,0,0,.4)';c.beginPath();c.moveTo(sx2,y-9);c.quadraticCurveTo(sx2+5,y-20,sx2+10,y-9);c.fill();if(!full){c.strokeStyle='#c9a227';c.lineWidth=1;tkRRect(c,sx2,y-9,10,16,2);c.stroke()}}}
+  // eredmény-felirat
+  {const y=H*.77;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';const S=tkSl();let t1,t2,col='#ffe08a',sc=1;
+    if(V.st==='spin'){t1='PÖRÖG…';t2='';col='#f3ecd4'}else if(V.st==='win'&&V.prize){const P=V.prize;t1=P.v?`+${tkFmt(P.v)} Ft`:P.txt;t2=P.v?P.txt+' · '+P.sub:P.sub;col=P.big>=2?'#ff5a4a':P.big>=1?'#ffd24a':P.big===0?'#9fe09f':'#c9c2a8';sc=1+Math.max(0,.25-V.winT)*1.6}
+    else{t1=S.n>0?'HÚZD MEG A KART!':'NINCS PÖRGETÉS';t2=S.n>0?'jobbra: húzd le, vagy koppints rá':'töltsd a LŐSZER-mérőt játékkal'}
+    c.save();c.translate(W*.415,y);c.scale(sc,sc);c.font=`400 ${Math.round(H*.058)}px Anton, Impact, sans-serif`;c.lineWidth=5;c.strokeStyle='#14140f';c.strokeText(t1,0,0);c.fillStyle=col;c.fillText(t1,0,0);c.restore();
+    if(t2){c.font=`700 ${Math.round(H*.026)}px system-ui,sans-serif`;c.fillStyle='rgba(243,236,212,.85)';c.fillText(t2,W*.415,y+H*.045,W*.78)}}
+  // kar: a gömbje egy tüzérségi lövedék (sárgaréz hüvely, vörösréz csúcs)
+  {const L=tkSlLev(V),e=V.lev,ky=L.y0+e*(L.y1-L.y0),sc=1+.22*Math.sin(e*Math.PI);c.strokeStyle='#14140f';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(L.x,L.hub);c.lineTo(L.x,ky);c.stroke();
+    let g=c.createLinearGradient(L.x-4,0,L.x+4,0);g.addColorStop(0,'#6a7066');g.addColorStop(.5,'#f2f4ee');g.addColorStop(1,'#5a6058');c.strokeStyle=g;c.lineWidth=6;c.beginPath();c.moveTo(L.x,L.hub);c.lineTo(L.x,ky);c.stroke();c.lineCap='butt';
+    c.save();c.translate(L.x,ky);c.scale(sc,sc);const bw=15,bh=24;g=c.createLinearGradient(-bw/2,0,bw/2,0);g.addColorStop(0,'#8a5a06');g.addColorStop(.45,'#ffe08a');g.addColorStop(1,'#7a4a04');c.fillStyle=g;tkRRect(c,-bw/2,-bh*.35,bw,bh,2);c.fill();
+    c.fillStyle='#b5321a';c.fillRect(-bw/2,-bh*.35+3,bw,3);g=c.createLinearGradient(-bw/2,0,bw/2,0);g.addColorStop(0,'#7a3a18');g.addColorStop(.45,'#e0884a');g.addColorStop(1,'#5a2408');c.fillStyle=g;c.beginPath();c.moveTo(-bw/2,-bh*.35);c.quadraticCurveTo(-bw/2,-bh*1.05,0,-bh*1.12);c.quadraticCurveTo(bw/2,-bh*1.05,bw/2,-bh*.35);c.fill();
+    c.lineWidth=1.5;c.strokeStyle='#14140f';c.stroke();c.restore();
+    if(V.st!=='spin'&&tkSl().n>0&&!V.drag&&e<.02){const a=.5+.5*Math.sin(now/260);c.fillStyle=`rgba(255,224,138,${a.toFixed(2)})`;c.beginPath();c.moveTo(L.x-7,L.y1+4);c.lineTo(L.x+7,L.y1+4);c.lineTo(L.x,L.y1+14);c.fill()}}
+  // érmezápor
+  if(V.coins.length){for(let i=V.coins.length-1;i>=0;i--){const q=V.coins[i];q.t+=dt;q.vy+=620*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=dt*9;if(q.y>H+20||q.t>3){V.coins.splice(i,1);continue}const w=Math.abs(Math.cos(q.rot))*q.r+.6;
+    c.fillStyle='#f2c94c';c.beginPath();c.ellipse(q.x,q.y,w,q.r,0,0,7);c.fill();c.fillStyle='#8a5a06';c.beginPath();c.ellipse(q.x,q.y,w*.55,q.r*.55,0,0,7);c.fill()}}
+  V.raf=requestAnimationFrame(tkSlLoop)}
 // ---- fülek ----
 function tkSheet(id){const s=$('#tkSheet');if(!s.hidden&&TK.sheet===id){tkSheetClose();return}TK.sheet=id;TK.sig='';s.style.transform='';s.hidden=false;TK.open=TK.open||{};tkSheetRender();s.scrollTop=0;tkNavSync()}
 function tkSheetRender(){const s=$('#tkSheet');if(!s||s.hidden)return;const id=TK.sheet;let h='';
