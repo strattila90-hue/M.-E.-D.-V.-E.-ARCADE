@@ -2117,3 +2117,43 @@ html.tkulr,html.tkulr body{overscroll-behavior:none;overflow:hidden;touch-action
 #harc.tkxl .tkwrap .tksheet{bottom:calc(72px + var(--tksab))}
 @media (max-width:360px){#harc.tkxl .tkwrap .tknav button b{font-size:9.5px}}
 @media (prefers-reduced-motion:reduce){#harc .tkwrap .tksheet:not([hidden]),#harc .tkaway,#harc .tkawc,#harc .tkchip.tkbump{animation:none!important}#harc .tkwrap .tknav button.on{transform:none}}
+/* v4.64 – FÉLKARÚ SZAKASZVEZETŐ: mini gép bal fent (LŐSZER-mérővel) és a nagy gép ablaka */
+#harc .tkslot{position:absolute;left:8px;top:40px;z-index:5;display:block;width:min(118px,calc(50% - 64px));padding:0 12px 0 0;margin:0;border:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#harc .tkslcab{position:relative;display:block;height:44px;border-radius:9px 9px 5px 5px;background:linear-gradient(90deg,#3e4a2a,#6c7d4a 50%,#323d22);border:2px solid #0e120a;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 0 #070a05,0 6px 12px rgba(0,0,0,.45)}
+#harc .tkslmq{position:absolute;left:3px;right:3px;top:3px;height:11px;border-radius:5px;background:linear-gradient(#9a1420,#4a0910);box-shadow:0 0 0 1px #e8b923;color:#ffe08a;font:400 7px/11px var(--f-display,Anton,Impact,sans-serif);letter-spacing:.05em;text-align:center;font-style:normal;white-space:nowrap;overflow:hidden;text-shadow:1px 1px 0 #000}
+#harc .tkslwin{position:absolute;left:5px;right:5px;top:17px;bottom:4px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:1px;border-radius:4px;background:#0b0f08;box-shadow:0 0 0 1px #c9a227}
+#harc .tkslwin b{display:flex;align-items:center;justify-content:center;border-radius:2px;background:linear-gradient(#bdb497,#fffbea 50%,#bdb497);font-size:13px;line-height:1;overflow:hidden}
+#harc .tksllev{position:absolute;right:-11px;top:10px;width:4px;height:22px;border-radius:2px;background:linear-gradient(90deg,#6a7066,#f2f4ee,#5a6058);box-shadow:0 0 0 1px #14140f;transform-origin:50% 100%;font-style:normal}
+#harc .tksllev::before{content:"";position:absolute;left:-4px;top:-11px;width:12px;height:14px;border-radius:6px 6px 2px 2px;background:linear-gradient(90deg,#7a3a18,#e0884a 45%,#5a2408);box-shadow:0 0 0 1px #14140f}
+#harc .tksllev::after{content:"";position:absolute;left:-5px;top:12px;width:9px;height:10px;border-radius:3px;background:linear-gradient(90deg,#5a6450,#c9d0c0,#4a5246);box-shadow:0 0 0 1px #14140f}
+#harc .tkslcnt{position:absolute;right:-8px;top:-8px;min-width:18px;height:18px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#ff3b30;color:#fff;font:900 11px/18px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #10150c}
+#harc .tkslcnt:empty{display:none}
+#harc .tkslmeter{position:relative;display:block;height:8px;margin-top:4px;border-radius:4px;background:#0b0f08;box-shadow:0 0 0 1.5px #c9a227,0 2px 0 #000;overflow:hidden}
+#harc .tkslmeter i{display:block;height:100%;width:calc(var(--f,0) * 100%);background:repeating-linear-gradient(90deg,#e8b923 0 5px,#ffe08a 5px 10px);transition:width .25s ease-out}
+#harc .tkslmeter::after{content:"LŐSZER";position:absolute;inset:0;font:800 6.5px/8px system-ui,sans-serif;letter-spacing:.12em;color:#fff4d0;text-shadow:0 0 2px #000,0 0 2px #000;text-align:center}
+@keyframes tkslmq{to{background-position:16px 0,0 0}}
+#harc .tkslot.slon .tkslmq{background:radial-gradient(circle,#fff6c8 0 1.3px,transparent 1.6px) 0 0/8px 11px repeat-x,linear-gradient(#9a1420,#4a0910);animation:tkslmq .6s linear infinite;color:transparent;text-shadow:none}
+@keyframes tkslwig{0%,70%,100%{transform:none}78%{transform:scaleY(.55)}86%{transform:scaleY(.8)}}
+#harc .tkslot.slon .tksllev{animation:tkslwig 2.2s ease-in-out infinite}
+#harc .tkslot.slon .tkslcab{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 0 #070a05,0 0 0 2px rgba(242,201,76,.75),0 0 16px rgba(242,201,76,.45)}
+#harc .tkslot:active .tkslcab{transform:translateY(2px)}
+#harc.tkul .tkslot{visibility:hidden}
+/* a nagy gép */
+#harc .tkslov{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 40%,rgba(60,40,5,.5),rgba(3,4,2,.86));animation:tkawin .2s ease-out}
+#harc .tkslov.out{opacity:0;transition:opacity .2s}
+#harc .tkslbox{position:relative;width:var(--slw,340px);max-width:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;animation:tkawpop .3s var(--tk-ease)}
+#harc .tkslbox .tkx{position:absolute;right:2px;top:2px;float:none;z-index:2}
+#harc .tkslcv{display:block;width:100%;touch-action:none;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
+#harc .tkslgo{display:block;width:83%;margin:6px 0 0;padding:12px 8px;border:2.5px solid #111;border-radius:14px;background:linear-gradient(#ff6b5e,#c0261b 60%,#7a0f12);color:#fff;font:400 19px var(--f-display,Anton,Impact,sans-serif);letter-spacing:.05em;text-shadow:2px 2px 0 #000;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 #111;cursor:pointer}
+#harc .tkslgo:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 1px 0 #111}
+#harc .tkslgo:disabled{filter:saturate(.4) brightness(.8)}
+#harc .tkslgo.empty{background:linear-gradient(#4a5434,#2c331f);color:#c9c2a8}
+#harc .tkslinfo{width:83%;margin:8px 0 0;color:#e8e2c0;font:12px/1.4 system-ui,sans-serif;text-align:center}
+#harc .tkslpay{margin:8px 0 4px;padding:8px 10px;border:1px solid var(--tk-line);border-radius:12px;background:rgba(10,14,8,.85);color:#e8e2c0;font:12px/1.4 system-ui,sans-serif}
+#harc .tkslpay summary{cursor:pointer;font-weight:800;color:#ffe08a}
+#harc .tkslpay table{width:100%;margin:8px 0;border-collapse:collapse}
+#harc .tkslpay th,#harc .tkslpay td{padding:4px 3px;border-top:1px solid rgba(242,201,76,.15);text-align:left;vertical-align:top}
+#harc .tkslpay th{white-space:nowrap;color:#ffe08a}
+#harc .tkslpay td:last-child{text-align:right;white-space:nowrap;font-weight:800}
+#harc .tkslpay p{margin:0;opacity:.85}
+@media (prefers-reduced-motion:reduce){#harc .tkslot.slon .tkslmq,#harc .tkslot.slon .tksllev,#harc .tkslov,#harc .tkslbox{animation:none!important}}
