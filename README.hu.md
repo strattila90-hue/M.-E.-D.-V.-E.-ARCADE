@@ -13,10 +13,12 @@
 
 # M.E.D.V.E. Arcade
 
-**Aktuális verzió: 4.64.0** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
+**Aktuális verzió: 4.64.1** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
 
 Telepíthető (PWA) játékgyűjtemény katonai témájú mini-játékokkal:
 M.E.D.V.E. H.A.R.C., Meat Grinder, Gidrán Terep, Gidrán Konvoj, Rába Rakodó, SERE Kitörés, Tüzér Kassza, Shot&Run, Tüzér Derby.
+
+**v4.64.1:** **Tüzér Kassza – a ZSEB-kijelző nem lóg rá a Félkarú Szakaszvezetőre.** A vászon tetején lévő ZSEB-összeg eddig mindig középre került, és nagy összegnél balra kiszélesedve rácsúszott a bal felső mini gépre. Most a gép jobb széle után kezdődik (ha középen elfér, ott marad), és ha keskeny kijelzőn így sem férne ki, kisebb betűvel jelenik meg. 320, 360 és 412 px széles kijelzőn, 5 000 Ft-tól 1,23 billiárdig ellenőrizve.
 
 **v4.64.0:** **Tüzér Kassza – Félkarú Szakaszvezető, tét nélküli jutalomautomata.** A `firestore.rules` nem változott; minden állapot a Kassza helyi mentésében van.
 - **Bal fent mini gép LŐSZER-mérővel:** futófényes tábla, 3 kis henger, kar, piros jelző a pörgetések számával. Koppintásra megnyílik a nagy gép.
