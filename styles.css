@@ -708,7 +708,7 @@ body.role-cmd{--bg:#EEF1F7;--surface2:#E9EEF8;--line:#D3DBEA;--accent:#1F4FA8;--
 @media (max-width:420px){.form{grid-template-columns:1fr}}
 .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
 .bigimg{width:100%;border-radius:16px;display:block}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + 24px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:95;max-width:calc(100% - 32px)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);width:max-content;text-align:center;bottom:calc(var(--navh) + 24px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:95;max-width:calc(100% - 32px)}
 @media (prefers-reduced-motion:no-preference){.hero{transition:transform .18s ease-out}.toast{animation:pop .25s ease-out}@keyframes pop{from{transform:translate(-50%,10px);opacity:0}}}
 
 /* ===== v3.1: Driverek – kétoszlopos névsor, kompakt gépek ===== */
@@ -2157,3 +2157,8 @@ html.tkulr,html.tkulr body{overscroll-behavior:none;overflow:hidden;touch-action
 #harc .tkslpay td:last-child{text-align:right;white-space:nowrap;font-weight:800}
 #harc .tkslpay p{margin:0;opacity:.85}
 @media (prefers-reduced-motion:reduce){#harc .tkslot.slon .tkslmq,#harc .tkslot.slon .tksllev,#harc .tkslov,#harc .tkslbox{animation:none!important}}
+
+/* v4.65.0: keskeny kijelzőn az árfolyam/termelés címke nem csúszik a „Hónap vége” chip alá */
+#harc .tkinfo{max-width:calc(100% - 214px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* v4.65.0: a Kasszában a felugró üzenet az alsó gombsor (ÜTEGBE TOL, fülek) fölött jelenik meg, nem takarja el */
+body.harcon:has(#harc .tkwrap) .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}
