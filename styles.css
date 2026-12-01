@@ -2162,3 +2162,6 @@ html.tkulr,html.tkulr body{overscroll-behavior:none;overflow:hidden;touch-action
 #harc .tkinfo{max-width:calc(100% - 214px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* v4.65.0: a Kasszában a felugró üzenet az alsó gombsor (ÜTEGBE TOL, fülek) fölött jelenik meg, nem takarja el */
 body.harcon:has(#harc .tkwrap) .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}
+/* v4.66.0: a kezdőlapon lebegő INDÍTÁS gomb mögött sötét sáv – eddig a gomb mögött átlátszott és olvashatatlanná vált a szöveg */
+#hGo,#dGo,#gtGo,#gvGo,#rkGo,#seGo{box-shadow:4px 4px 0 var(--ink),0 0 0 7px rgba(12,8,5,.6),0 8px 26px 16px rgba(12,8,5,.72)}
+#hGo:active,#dGo:active,#gtGo:active,#gvGo:active,#rkGo:active,#seGo:active{box-shadow:1px 1px 0 var(--ink),0 0 0 7px rgba(12,8,5,.6),0 8px 26px 16px rgba(12,8,5,.72)}
