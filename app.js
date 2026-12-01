@@ -50,7 +50,7 @@ const budDayN=t=>{const p=budParts(t);return Math.round(Date.UTC(p.y,p.m-1,p.d)/
 function budMonthEnd(){const t=srvNow(),p=budParts(t),off=Date.UTC(p.y,p.m-1,p.d,p.h,p.mi)-Math.floor(t/6e4)*6e4;return Date.UTC(p.y,p.m,1)-off}
 
 /* ===== M.E.D.V.E. Arcade – játékgyűjtemény becenév+jelszó fiókkal és élő közös ranglistával (Firebase). ===== */
-const APP_VER='4.64.1',APP_DATE='2026.11.30.';
+const APP_VER='4.64.2',APP_DATE='2026.12.01.';
 let MODE='local',DB=null,UID=null,USERDOC=null,FS=null,ROLE=null,REALROLE=null,VIEWAS=null;
 const S={users:{}};const arr=c=>Object.values(S[c]||{});const V={};const STATUS={ok:['','ok']};
 function render(){}function scheduleRender(){}function isTech(){return false}const gamesOn=()=>true;
@@ -1935,7 +1935,8 @@ function harcShellDraw(c,H,now){const G=H-26;for(const sh of HARC.shells){const 
   }
 
 /* ===== 7. játék: TÜZÉR KASSZA v2 – tap-tap pénzcsináló, pénzverde, NATO-bázis piac, ütegkassza (retro pixel art) ===== */
-const TK={};const TK_KEY='medve-tk1',TK_VER=3;
+/* v4.64.2: a Kassza alapnézete a HAVI verseny (futóverseny, ÜTEG-számláló) – hónap 1-jén nulláról indul; az összesített a lapon választható */
+const TK={utw:true};const TK_KEY='medve-tk1',TK_VER=3;
 const TK_UTEG=['1. üteg','2. üteg','3. üteg','Kiképző üteg','Törzsüteg','Felderítő','Szakjavító'];
 const TK_UC={'1. üteg':['#C62828','#fff'],'2. üteg':['#1E5BB8','#fff'],'3. üteg':['#2E7D32','#fff'],'Kiképző üteg':['#B26A00','#fff'],'Törzsüteg':['#5E35B1','#fff'],'Felderítő':['#00838F','#fff'],'Szakjavító':['#F6B800','#161513']};
 function tkShort(v){v=Math.floor(v||0);if(v<1e6)return tkFmt(v);const U=[[1e24,'Kvd'],[1e21,'Trd'],[1e18,'Trió'],[1e15,'Brd'],[1e12,'Bió'],[1e9,'Mrd'],[1e6,'M']];for(const [d,u] of U)if(v>=d){const x=v/d;if(x>=1e3&&d===1e24)return tkFmt(x)+' Kvd';return (x>=100?Math.floor(x).toString():x>=10?(Math.floor(x*10)/10).toFixed(1):(Math.floor(x*100)/100).toFixed(2)).replace('.',',')+' '+u}}
@@ -3178,13 +3179,13 @@ function tkLoop(now){const cv=TK.cv;if(!cv||!TK.run)return;const c=TK.ctx||(TK.c
   TK.shake=Math.max(0,(TK.shake||0)-dt);TK.flash=Math.max(0,(TK.flash||0)-dt*3.5);TK.pkB=Math.max(0,(TK.pkB||0)-dt*6);TK.pileB=Math.max(0,(TK.pileB||0)-dt*4);
   const dp=TK.dpr,ox=TK.shake>0?(Math.random()-.5)*TK.shake*(LOWFX?18:36):0,oy=TK.shake>0?(Math.random()-.5)*TK.shake*(LOWFX?18:36):0;
   // ranglista- és ütegadatok: másodpercenként egyszer számoljuk újra (nem képkockánként)
-  let S=TK.stc;if(!S||now-S.t>1000||S.g!==TK.given||S.u!==TK.uteg||S.w!==W||S.utw!==TK.utw){const U=tkUtegStats().find(u=>u.n===TK.uteg)||{sum:TK.given},race=tkRaceData(W>=430?6:W>=330?5:4);
-    S=TK.stc={t:now,g:TK.given,u:TK.uteg,w:W,utw:TK.utw,sum:U.sum,lab:`${(TK.uteg||'Üteg').toUpperCase()} KASSZÁJA · ${tkFmt(U.sum)} Ft`,eq:tkEquiv(U.sum),race,raceN:Math.max(3,race.list.length),cap:`${tkFmt(TK_DEN[TK.den].v)} Ft · koppintás: ${tkFmt(tkTapV())} Ft`,den:TK.den}}
+  let S=TK.stc;if(!S||now-S.t>1000||S.g!==TK.given||S.u!==TK.uteg||S.w!==W||S.utw!==TK.utw||S.mo!==tkWeek()){const U=tkUtegStats().find(u=>u.n===TK.uteg)||{sum:TK.given,wsum:TK.wk===tkWeek()?TK.wg:0},vs=TK.utw?U.wsum:U.sum,race=tkRaceData(W>=430?6:W>=330?5:4);
+    S=TK.stc={t:now,g:TK.given,u:TK.uteg,w:W,utw:TK.utw,mo:tkWeek(),sum:vs,tot:U.sum,lab:`${(TK.uteg||'Üteg').toUpperCase()} KASSZÁJA${TK.utw?' E HÓNAPBAN':''} · ${tkFmt(vs)} Ft`,eq:tkEquiv(vs),race,raceN:Math.max(3,race.list.length),cap:`${tkFmt(TK_DEN[TK.den].v)} Ft · koppintás: ${tkFmt(tkTapV())} Ft`,den:TK.den}}
   if(S.den!==TK.den){S.t=0}
   c.setTransform(TK.dpr,0,0,TK.dpr,0,0);c.imageSmoothingEnabled=false;c.globalAlpha=1;c.globalCompositeOperation='source-over';c.fillStyle='#1d2612';c.fillRect(0,0,W,H);if(ox||oy)c.setTransform(dp,0,0,dp,ox*dp,oy*dp);tkCacheCheck(now);tkBg(c,W,H,now);if(!LOWFX)tkSpots(c,W,H,now);
   // az üteg pénzhalma (domb) a bázis mögött
-  const gy=H*.735,pw=Math.round(Math.min(W*.96,440)),phh=Math.round(H*.3),pile=tkPileCv(S.sum,pw,phh,TK.uteg);{const pb=TK.pileB||0;if(pb>0)c.drawImage(pile,(W-pw)/2-pw*pb*.012,gy-phh+4-phh*pb*.05,pw*(1+pb*.024),phh*(1+pb*.05));else c.drawImage(pile,(W-pw)/2,gy-phh+4)}{const ox=(W-pw)/2,oy=gy-phh+4;c.fillStyle='rgba(255,250,220,.8)';for(const s of pile.sparks||[]){if(Math.sin(now/260+s.p)<.2)continue;c.fillRect(ox+s.x-1,oy+s.y,3,1);c.fillRect(ox+s.x,oy+s.y-1,1,3)}}
-  if(S.sum>=1e3){for(let i=0;i<5;i++){const t=now/700+i*1.9,x=W/2+Math.sin(i*7.1)*pw*.25,y=gy-(pile.ph||0)*(.4+.5*Math.abs(Math.sin(i*3.3)))+4,a=Math.max(0,Math.sin(t));if(a<.05)continue;c.fillStyle=`rgba(255,250,210,${a.toFixed(2)})`;c.fillRect(x,y,2,2);c.fillRect(x-2,y+0.5,6,1);c.fillRect(x+.5,y-2,1,6)}}
+  const gy=H*.735,pw=Math.round(Math.min(W*.96,440)),phh=Math.round(H*.3),pile=tkPileCv(S.tot,pw,phh,TK.uteg);{const pb=TK.pileB||0;if(pb>0)c.drawImage(pile,(W-pw)/2-pw*pb*.012,gy-phh+4-phh*pb*.05,pw*(1+pb*.024),phh*(1+pb*.05));else c.drawImage(pile,(W-pw)/2,gy-phh+4)}{const ox=(W-pw)/2,oy=gy-phh+4;c.fillStyle='rgba(255,250,220,.8)';for(const s of pile.sparks||[]){if(Math.sin(now/260+s.p)<.2)continue;c.fillRect(ox+s.x-1,oy+s.y,3,1);c.fillRect(ox+s.x,oy+s.y-1,1,3)}}
+  if(S.tot>=1e3){for(let i=0;i<5;i++){const t=now/700+i*1.9,x=W/2+Math.sin(i*7.1)*pw*.25,y=gy-(pile.ph||0)*(.4+.5*Math.abs(Math.sin(i*3.3)))+4,a=Math.max(0,Math.sin(t));if(a<.05)continue;c.fillStyle=`rgba(255,250,210,${a.toFixed(2)})`;c.fillRect(x,y,2,2);c.fillRect(x-2,y+0.5,6,1);c.fillRect(x+.5,y-2,1,6)}}
   tkBase(c,W,H,now);
   const G=TK.mg&&!TK.ultra&&(TK.mg.have||TK.mgOut)?tkGunPos(L):null;
   // az üteg kasszájának felirata a köteg fölött (ha elfér, és épp nincs ott a gépágyú)
@@ -3237,7 +3238,7 @@ function tkLoop(now){const cv=TK.cv;if(!cv||!TK.run)return;const c=TK.ctx||(TK.c
   if(TK.ctierFx){const F=TK.ctierFx;F.t+=dt;if(F.t>1.1)TK.ctierFx=null;else{const a=Math.min(1,(1.1-F.t)*3),sc=1+Math.max(0,.3-F.t)*1.8,tx=['','KOMBÓ I','KOMBÓ II!','KOMBÓ III · MAX!'][F.n];
       c.save();c.globalAlpha=a;c.translate(L.cx,L.cy-L.wr*.05-F.t*30);c.scale(sc,sc);c.textAlign='center';c.font=`900 ${F.n>=3?30:26}px Anton, Impact, sans-serif`;c.lineJoin='round';c.lineWidth=6;c.strokeStyle='#14140f';c.strokeText(tx,0,0);c.fillStyle=F.n>=3?'#ff5a4a':F.n>=2?'#ff9a2e':'#ffd24a';c.fillText(tx,0,0);c.restore()}}
   // HUD + pénzverde-gomb: a DOM-ot ~6×/mp frissítjük, nem képkockánként
-  if(now-(TK.hudT||0)>(TK.hudRoll?50:160)){const hdt=TK.hudT?Math.min(.5,(now-TK.hudT)/1000):0;TK.hudT=now;const set=(e,v)=>{if(e&&e.textContent!==v)e.textContent=v};set(E.pocket,tkShort(tkEase('pkDisp',TK.pocket,hdt)));{/* a 🏆 számláló az üteg közös kasszáját mutatja (minden ütegtárs befizetése), a saját rész a címkében */const tot=TK.stc&&TK.stc.u===TK.uteg?Math.max(TK.stc.sum||0,TK.given):TK.given;set(E.given,tkShort(tkEase('gvDisp',tot,hdt)));TK.hudRoll=TK.pkDisp!==Math.max(0,TK.pocket)||TK.gvDisp!==tot;const ti=`${TK.uteg||'Üteg'} kasszája összesen: ${tkFmt(tot)} Ft – ebből te: ${tkFmt(TK.given)} Ft`;if(E.chip&&E.chip.title!==ti)E.chip.title=ti}{const un=({'1. üteg':'1. ÜTEG','2. üteg':'2. ÜTEG','3. üteg':'3. ÜTEG','Kiképző üteg':'KIK. Ü.','Törzsüteg':'TÖRZS','Felderítő':'FELD.','Szakjavító':'SZJ.'})[TK.uteg]||'ÜTEG';const pend=typeof MODE!=='undefined'&&MODE==='fb'&&UID&&TK.given>(Number(USERDOC&&USERDOC.tkFt)||0);set(E.un,un+(pend?' ⏳':''));const ch=E.chip;if(ch&&ch.dataset.u!==(TK.uteg||'')){ch.dataset.u=TK.uteg||'';const uc=tkUC(TK.uteg);ch.style.setProperty('--uc',uc[0]);ch.style.setProperty('--ut',uc[1])}}
+  if(now-(TK.hudT||0)>(TK.hudRoll?50:160)){const hdt=TK.hudT?Math.min(.5,(now-TK.hudT)/1000):0;TK.hudT=now;const set=(e,v)=>{if(e&&e.textContent!==v)e.textContent=v};set(E.pocket,tkShort(tkEase('pkDisp',TK.pocket,hdt)));{/* a 🏆 számláló az üteg közös kasszáját mutatja (minden ütegtárs befizetése), a saját rész a címkében */const mine=TK.utw?(TK.wk===tkWeek()?TK.wg||0:0):TK.given,tot=TK.stc&&TK.stc.u===TK.uteg?Math.max(TK.stc.sum||0,mine):mine;set(E.given,tkShort(tkEase('gvDisp',tot,hdt)));TK.hudRoll=TK.pkDisp!==Math.max(0,TK.pocket)||TK.gvDisp!==tot;const ti=`${TK.uteg||'Üteg'} kasszája ${TK.utw?'ebben a hónapban':'összesen'}: ${tkFmt(tot)} Ft – ebből te: ${tkFmt(mine)} Ft`;if(E.chip&&E.chip.title!==ti)E.chip.title=ti}{const un=({'1. üteg':'1. ÜTEG','2. üteg':'2. ÜTEG','3. üteg':'3. ÜTEG','Kiképző üteg':'KIK. Ü.','Törzsüteg':'TÖRZS','Felderítő':'FELD.','Szakjavító':'SZJ.'})[TK.uteg]||'ÜTEG';const pend=typeof MODE!=='undefined'&&MODE==='fb'&&UID&&TK.given>(Number(USERDOC&&USERDOC.tkFt)||0);set(E.un,un+(pend?' ⏳':''));const ch=E.chip;if(ch&&ch.dataset.u!==(TK.uteg||'')){ch.dataset.u=TK.uteg||'';const uc=tkUC(TK.uteg);ch.style.setProperty('--uc',uc[0]);ch.style.setProperty('--ut',uc[1])}}
     set(E.info,`1 € ≈ ${TK.huf.toFixed(2).replace('.',',')} Ft${TK.hufLive?' (élő, EKB '+TK.hufD+')':TK.hufD==='becsült'?' (becsült)':' ('+TK.hufD+')'}${inc>0?' · ⚙️ '+tkFmtR(inc)+' Ft/mp':''}`);
     const nx=TK.den+1,mb=E.mint;if(mb){const can=nx<TK_DEN.length&&TK.pocket>=tkMintCost(nx)&&tkMintWait(nx)<=0;if(mb.hidden===can)mb.hidden=!can;const tx=can?`🏦 PÉNZVERDE: ${TK_DEN[nx].n}`:'';if(mb.textContent!==tx)mb.textContent=tx}
     if(!TK._mc||now-TK._mc>1000){TK._mc=now;set(E.month,'📅 Hónap vége: '+tkWeekLeft())}}

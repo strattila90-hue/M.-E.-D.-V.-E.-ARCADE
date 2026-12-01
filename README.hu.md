@@ -13,10 +13,12 @@
 
 # M.E.D.V.E. Arcade
 
-**Aktuális verzió: 4.64.1** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
+**Aktuális verzió: 4.64.2** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
 
 Telepíthető (PWA) játékgyűjtemény katonai témájú mini-játékokkal:
 M.E.D.V.E. H.A.R.C., Meat Grinder, Gidrán Terep, Gidrán Konvoj, Rába Rakodó, SERE Kitörés, Tüzér Kassza, Shot&Run, Tüzér Derby.
+
+**v4.64.2:** **Tüzér Kassza – a havi verseny tényleg nulláról indul a főképernyőn.** A havi összeg (`tkWg`) eddig is nullázódott hónap 1-jén, de a Kassza főképernyője – az élő futóverseny (kis katonák), az ÜTEG-számláló és a felirat – alapból az összesített (sosem nullázódó) befizetést mutatta, így hónapváltás után is az előző havi állás látszott. Mostantól alapból a havi verseny látszik (a lapon továbbra is átváltható Összesítettre); a pénzhalom a bázison továbbra is az összesítettet mutatja. A kijelzés hónapváltáskor azonnal újraszámolódik.
 
 **v4.64.1:** **Tüzér Kassza – a ZSEB-kijelző nem lóg rá a Félkarú Szakaszvezetőre.** A vászon tetején lévő ZSEB-összeg eddig mindig középre került, és nagy összegnél balra kiszélesedve rácsúszott a bal felső mini gépre. Most a gép jobb széle után kezdődik (ha középen elfér, ott marad), és ha keskeny kijelzőn így sem férne ki, kisebb betűvel jelenik meg. 320, 360 és 412 px széles kijelzőn, 5 000 Ft-tól 1,23 billiárdig ellenőrizve.
 
