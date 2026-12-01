@@ -13,10 +13,15 @@
 
 # M.E.D.V.E. Arcade
 
-**Aktuális verzió: 4.65.0** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
+**Aktuális verzió: 4.66.0** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
 
 Telepíthető (PWA) játékgyűjtemény katonai témájú mini-játékokkal:
 M.E.D.V.E. H.A.R.C., Meat Grinder, Gidrán Terep, Gidrán Konvoj, Rába Rakodó, SERE Kitörés, Tüzér Kassza, Shot&Run, Tüzér Derby.
+
+**v4.66.0:** **Minden játék – kijelzések és elrendezés.**
+- Tizedesvessző mindenhol: eddig több helyen pont jelent meg (Gidrán Terep idő és rekord a fejlécben, a vége-képernyőn és a ranglistán; Konvoj RWS-túlmelegedés; Meat Grinder újratöltés, láncjavítás, áthidaló, ködfal és „Billents vissza” visszaszámláló; admin terhelésjelző).
+- Kezdőlapok (H.A.R.C., Meat Grinder, Terep, Konvoj, Rakodó, SERE): a lebegő INDÍTÁS gomb mögött sötét sáv van, így a gomb mögött átlátszó szöveg nem zavarja.
+- Rekordjaim / Élő ranglista: a kiválasztott játék füle a fülsor közepére görget (eddig a jobb szélen lelóghatott).
 
 **v4.65.0:** **Tüzér Kassza – számok, kijelzések, elrendezés javítása.**
 - Nagy összegek: a kerekítés miatt eddig „10,00 milliárd”, „100,0 milliárd”, sőt „1000 milliárd” is megjelenhetett (1 billió helyett). Most lefelé kerekít, és soha nem ugrik át a következő egységbe. Hibás szám (NaN) „∞” helyett 0-ként jelenik meg.
