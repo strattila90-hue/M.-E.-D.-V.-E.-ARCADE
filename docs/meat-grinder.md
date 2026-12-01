@@ -235,3 +235,13 @@ flag, lock/unlock, check, skull, trophy, pause, close, left/right, play, rotl/ro
   a főágyú nem tüzel. Szabadulás: a gólem elpusztítása, heves forgás vagy rakéta. Az elhajlás a mentésben megmarad (`sv.bend`), a **Műhelyben javítható** (`fixBarrel`).
 - **A PzH felrobbanása** (`vehBlast`, `blastStep`): fehér villanás, három tűzgömb, lökéshullám-gyűrűk, szétrepülő cső / kerekek / lemezek / lánctagok füstcsíkkal,
   időzített másodlagos (lőszer-)robbanások, kormos, égő roncs. A kiégett kinézet olcsó sokszög-fedés (`drawSoot`), nem képszűrő.
+
+## 4.68.0 – javítások, fejlesztések, tuning
+
+- **Javítások**: autó zúzása közben (`MG.crushT`) vagy amíg a Zombi-Gólem fogja a csövet, a játék nem számolja elakadásnak, és nem indít hátsó támadást
+  (korábban a nagy jármű zúzása közben feljöhetett a „Feladod?” kérdés).
+- **Hangolás**: a menet elején enyhébb zombik (életerő 72% → 100% az első 700 m alatt; a Gólem kivétel), így az alap felszerelés is eljut távolabb.
+- **Fejlesztések**: a Gólem életerő-sávja a kép tetején (narancs, ha fogja a csövet); az eredmény-képernyőn „Összezúzott jármű ×N”.
+- **Tuning** (`PAINTS`, `DECALS`, `tune`): a Műhelyben 6 fényezés (a gyári kép árnyalását megtartva átszíneződik – `paintedBody`, gyorsítótárazva) és 4 matrica
+  (nincs, koponya, kapszli, lángok). Új szín 300, új matrica 200 kupak; az átállítás ingyenes. A mentés `paint/paints/decal/decals` mezőkkel bővült
+  (régi mentések alapértelmezett terepmintát kapnak).
