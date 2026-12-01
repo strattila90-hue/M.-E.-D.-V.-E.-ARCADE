@@ -2165,3 +2165,13 @@ body.harcon:has(#harc .tkwrap) .toast{bottom:calc(env(safe-area-inset-bottom,0px
 /* v4.66.0: a kezdőlapon lebegő INDÍTÁS gomb mögött sötét sáv – eddig a gomb mögött átlátszott és olvashatatlanná vált a szöveg */
 #hGo,#dGo,#gtGo,#gvGo,#rkGo,#seGo{box-shadow:4px 4px 0 var(--ink),0 0 0 7px rgba(12,8,5,.6),0 8px 26px 16px rgba(12,8,5,.72)}
 #hGo:active,#dGo:active,#gtGo:active,#gvGo:active,#rkGo:active,#seGo:active{box-shadow:1px 1px 0 var(--ink),0 0 0 7px rgba(12,8,5,.6),0 8px 26px 16px rgba(12,8,5,.72)}
+
+/* v4.67.0: FÜGGŐLEGES játékválasztó – a kártyák fel-le görgethetők (a legnépszerűbb van legfelül), mindig a középső a kijelölt */
+.decktrack{flex-direction:column;align-items:center;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;padding:var(--tp,10px) 0;overscroll-behavior:contain;touch-action:pan-y}
+.dtile{flex:0 0 var(--th,300px);height:var(--th,300px);width:var(--tw,300px);max-width:calc(100% - 28px)}
+.deckhint .ic{transform:rotate(90deg)}
+.deckar{left:50%!important;right:auto!important;width:58px;height:38px;transform:translateX(-50%)}
+.deckar .ic{transform:rotate(90deg)}
+.deckar.l{top:4px}.deckar.r{top:auto;bottom:4px}
+.deckar:active{transform:translateX(-50%) translate(3px,3px)}
+@media (hover:hover) and (pointer:fine){.decktrack{-webkit-mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent)}}

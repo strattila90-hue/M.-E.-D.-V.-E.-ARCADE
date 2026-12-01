@@ -39,8 +39,8 @@ service cloud.firestore {
     function recOk(ak) { return !ak.hasAny(['harcBest', 'harcAt', 'droneBest', 'droneAt', 'gtBest', 'gtBestAt', 'gkBest', 'gkBestAt', 'rkBest', 'rkBestAt', 'rkhBest', 'rkhBestAt', 'sereBest', 'sereBestAt'])
       || (scoreOk(ak, 'harcBest', false, 100000) && scoreOk(ak, 'droneBest', false, 100000000) && scoreOk(ak, 'gtBest', true, 3600000) && scoreOk(ak, 'gkBest', false, 100000000) && scoreOk(ak, 'rkBest', false, 100000) && scoreOk(ak, 'rkhBest', false, 1000000000000) && scoreOk(ak, 'sereBest', false, 10000000000)
         && tsOk(ak, 'harcAt') && tsOk(ak, 'droneAt') && tsOk(ak, 'gtBestAt') && tsOk(ak, 'gkBestAt') && tsOk(ak, 'rkBestAt') && tsOk(ak, 'rkhBestAt') && tsOk(ak, 'sereBestAt')); }
-    function cntsOk(ak) { return !ak.hasAny(['harcN', 'droneN', 'gtN', 'gkN', 'rkN', 'sereN', 'tkN', 'lastPlay'])
-      || (cntOk(ak, 'harcN') && cntOk(ak, 'droneN') && cntOk(ak, 'gtN') && cntOk(ak, 'gkN') && cntOk(ak, 'rkN') && cntOk(ak, 'sereN') && cntOk(ak, 'tkN') && tsOk(ak, 'lastPlay')); }
+    function cntsOk(ak) { return !ak.hasAny(['harcN', 'droneN', 'gtN', 'gkN', 'rkN', 'sereN', 'tkN', 'lvN', 'srN', 'lastPlay'])
+      || (cntOk(ak, 'harcN') && cntOk(ak, 'droneN') && cntOk(ak, 'gtN') && cntOk(ak, 'gkN') && cntOk(ak, 'rkN') && cntOk(ak, 'sereN') && cntOk(ak, 'tkN') && cntOk(ak, 'lvN') && cntOk(ak, 'srN') && tsOk(ak, 'lastPlay')); }
     function tkAllOk(ak) { return !ak.hasAny(['tkGive', 'tkUteg', 'tkAt', 'tkOwn', 'tkFt', 'tkOwnF', 'tkWk', 'tkWg', 'tkSt'])
       || (tkOk(ak) && tkAtOk(ak) && (!chg(ak, 'tkOwn') || (request.resource.data.tkOwn is map && request.resource.data.tkOwn.size() <= 40)) && (!chg(ak, 'tkOwnF') || (request.resource.data.tkOwnF is map && request.resource.data.tkOwnF.size() <= 40))); }
     // Összes pénzem (zseton): csökkenhet bármennyit; nőni csak a szerveridővel arányosan – percenként 1, de legalább 30 és egyszerre legfeljebb 600;
@@ -51,7 +51,7 @@ service cloud.firestore {
       return !ak.hasAny(['zs', 'zsSt'])
         || (n.zs is int && n.zs >= 0 && n.zs <= 10000000 && n.get('zsSt', null) == request.time
           && (n.zs <= o.get('zs', 0) || n.zs - o.get('zs', 0) <= zsAllow())); }
-    function userUpdOk(ak) { return ak.hasOnly(['rank', 'harcBest', 'harcAt', 'droneBest', 'droneAt', 'gtBest', 'gtBestAt', 'gkBest', 'gkBestAt', 'rkBest', 'rkBestAt', 'rkhBest', 'rkhBestAt', 'sereBest', 'sereBestAt', 'harcN', 'droneN', 'gtN', 'gkN', 'rkN', 'sereN', 'tkN', 'tkGive', 'tkUteg', 'tkAt', 'tkOwn', 'tkFt', 'tkOwnF', 'tkWk', 'tkWg', 'tkSt', 'zs', 'zsSt', 'lastPlay', 'lbSeen'])
+    function userUpdOk(ak) { return ak.hasOnly(['rank', 'harcBest', 'harcAt', 'droneBest', 'droneAt', 'gtBest', 'gtBestAt', 'gkBest', 'gkBestAt', 'rkBest', 'rkBestAt', 'rkhBest', 'rkhBestAt', 'sereBest', 'sereBestAt', 'harcN', 'droneN', 'gtN', 'gkN', 'rkN', 'sereN', 'tkN', 'lvN', 'srN', 'tkGive', 'tkUteg', 'tkAt', 'tkOwn', 'tkFt', 'tkOwnF', 'tkWk', 'tkWg', 'tkSt', 'zs', 'zsSt', 'lastPlay', 'lbSeen'])
       && lbOk() && (!chg(ak, 'rank') || (request.resource.data.rank is string && request.resource.data.rank.size() <= 24)) && recOk(ak) && cntsOk(ak) && tkAllOk(ak) && zsOk(ak); }
     match /users/{uid} {
       allow read: if signedIn();

@@ -13,10 +13,16 @@
 
 # M.E.D.V.E. Arcade
 
-**Aktuális verzió: 4.66.0** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
+**Aktuális verzió: 4.67.0** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
 
 Telepíthető (PWA) játékgyűjtemény katonai témájú mini-játékokkal:
 M.E.D.V.E. H.A.R.C., Meat Grinder, Gidrán Terep, Gidrán Konvoj, Rába Rakodó, SERE Kitörés, Tüzér Kassza, Shot&Run, Tüzér Derby.
+
+**v4.67.0:** **Főképernyő – népszerűség szerinti sorrend, függőleges lapozás.**
+- A játékválasztó kártyái **fel-le görgethetők** (eddig oldalra). Mindig a középső kártya a kijelölt; billentyűzeten a ↑/↓ (és a ←/→) is lapoz, asztali gépen a nyilak fent és lent vannak.
+- **A legnépszerűbb játék áll legfelül.** A sorrend az összes játékos játékszámlálóinak (`users.harcN`, `droneN`, … `lvN`, `srN`) összege alapján dől el. Bejelentkezve naponta egyszer kérjük le (egy olvasás játékosonként, naponta), és a telefon megjegyzi. Bejelentkezés nélkül, vagy amíg nincs adat, a saját, helyben számolt játékszám dönt. Egyenlőségnél az eddigi sorrend marad. A sorrend megnyitáskor áll be, böngészés közben nem ugrál.
+- A **Tüzér Derby** (`lvN`) és a **Shot&Run** (`srN`) is kapott szerveroldali játékszámlálót; eddig ezeknek nem volt.
+- **⚠ A `firestore.rules` változott** (új mezők: `lvN`, `srN`), ezért újra kell telepíteni. Amíg ez nem történik meg, a Derby és a Shot&Run számlálója a szerveren nem nő (a játék ettől működik, csak ez a két játék a népszerűségi sorban hátrébb marad). A szabályteszt (`tests/firestore-rules.test.mjs`) új esetekkel bővült; emulátor híján még nem futott.
 
 **v4.66.0:** **Minden játék – kijelzések és elrendezés.**
 - Tizedesvessző mindenhol: eddig több helyen pont jelent meg (Gidrán Terep idő és rekord a fejlécben, a vége-képernyőn és a ranglistán; Konvoj RWS-túlmelegedés; Meat Grinder újratöltés, láncjavítás, áthidaló, ködfal és „Billents vissza” visszaszámláló; admin terhelésjelző).

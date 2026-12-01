@@ -51,6 +51,10 @@ const expect = (name, got, want) => { const ok = (got < 300) === want; if (!ok) 
   expect('accept harcBest=500 with server-correct harcAt', await write(doc, U, { harcBest: 500, harcAt: Date.now() }), true);
   expect('reject harcN +2 jump', await write(doc, U, { harcN: 3 }), false);
   expect('reject harcN int after legacy double', await write(doc, U, { harcN: 1 }), false);
+  // v4.67.0: a Tüzér Derby (lvN) és a Shot&Run (srN) játékszámlálója – ugyanaz a +1 szabály, mint a többinél
+  expect('accept lvN first play (1)', await write(doc, U, { lvN: 1, lastPlay: Date.now() }), true);
+  expect('reject srN +2 jump', await write(doc, U, { srN: 2 }), false);
+  expect('accept srN first play (1)', await write(doc, U, { srN: 1, lastPlay: Date.now() }), true);
   // új játékos: az első befizetés sem lehet kitalált óriásszám
   const uid2 = 'v' + Date.now(), U2 = userTok(uid2);
   await write('users/' + uid2, U2, { name: 'Uj', rank: '', nick: uid2, createdAt: now });

@@ -50,7 +50,7 @@ const budDayN=t=>{const p=budParts(t);return Math.round(Date.UTC(p.y,p.m-1,p.d)/
 function budMonthEnd(){const t=srvNow(),p=budParts(t),off=Date.UTC(p.y,p.m-1,p.d,p.h,p.mi)-Math.floor(t/6e4)*6e4;return Date.UTC(p.y,p.m,1)-off}
 
 /* ===== M.E.D.V.E. Arcade – játékgyűjtemény becenév+jelszó fiókkal és élő közös ranglistával (Firebase). ===== */
-const APP_VER='4.66.0',APP_DATE='2026.12.01.';
+const APP_VER='4.67.0',APP_DATE='2026.12.01.';
 let MODE='local',DB=null,UID=null,USERDOC=null,FS=null,ROLE=null,REALROLE=null,VIEWAS=null;
 const S={users:{}};const arr=c=>Object.values(S[c]||{});const V={};const STATUS={ok:['','ok']};
 function render(){}function scheduleRender(){}function isTech(){return false}const gamesOn=()=>true;
@@ -474,7 +474,7 @@ function harcHudDraw(c,W,H,now){const G=harcG();c.textAlign='left';c.font='900 1
   for(const p of HARC.pops){c.globalAlpha=Math.min(1,p.t*2);c.fillStyle=p.bad?'#ff6b5a':p.big?'#ffd24a':'#fff';c.font=p.big?'900 18px Anton, Impact, sans-serif':'bold 12px sans-serif';c.textAlign='center';c.fillText(p.s,p.x,p.y-(1-p.t)*24);c.globalAlpha=1}
   const b=HARC.banner;if(b&&b.t>0){c.globalAlpha=Math.min(1,b.t*1.5);c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,H*.3,W,b.b?64:42);c.fillStyle='#ffd24a';c.font='900 22px Anton, Impact, sans-serif';c.textAlign='center';c.fillText(b.a,W/2,H*.3+28);if(b.b){c.fillStyle='#ff8a7a';c.font='bold 13px sans-serif';c.fillText(b.b,W/2,H*.3+50)}c.globalAlpha=1}}
 const RANKG=[['harc','H.A.R.C.','harcBest','medve-harc-best',false,v=>n0(v)+' p'],['drone','Meat Grinder','droneBest','medve-drone-best',false,v=>n0(v)+' p'],['terep','Terep','gtBest','medve-gt-best',true,v=>(v/1000).toFixed(1).replace('.',',')+' s'],['konvoj','Konvoj','gkBest','medve-gk-best',false,v=>n0(v)+' p'],['rakodo','Rakodó','rkhBest','medve-rkh-best',false,v=>rkM(v)],['sere','SERE','sereBest','medve-sere-best',false,v=>seFmt(v)],['kassza','Kassza','tkFt','medve-tkft-best',false,v=>tkFmt(v)+' Ft']];
-const NF={harc:'harcN',drone:'droneN',terep:'gtN',konvoj:'gkN',rakodo:'rkN',sere:'sereN',kassza:'tkN'};
+const NF={harc:'harcN',drone:'droneN',terep:'gtN',konvoj:'gkN',rakodo:'rkN',sere:'sereN',kassza:'tkN',lovi:'lvN',shotrun:'srN'};
 const uname=u=>(u.rank?u.rank+' ':'')+(u.name||'?');
 const uplays=u=>Object.values(NF).reduce((t,k)=>t+(u[k]||0),0);
 // minden indítás számít: a játékos felkerül a listára akkor is, ha még nincs érvényes eredménye
@@ -557,7 +557,19 @@ const DECK_G=[['lovi','TÜZÉR DERBY','Fogadóiroda · PzH, Gidrán, Rába','lin
   ['shotrun','SHOT&amp;RUN','PzH 2000 tüzérpárbaj · gép vagy barát ellen','linear-gradient(200deg,#7a2a8a,#2a0b3a 55%,#0b0414)','#ff7a1e','sr',1],
   ['kassza','TÜZÉR KASSZA','Tap-tap pénzcsináló · ütegkassza','linear-gradient(160deg,#f2c230,#8a5a06 60%,#3a2402)','#2f7a2f','k',1],
   ...ANI_G.map(([g,t,sub,bg,ac,ik,nw])=>[g,t.replace(/<br>/g,' '),esc(sub),bg,ac,ik,nw])];
-const DECK={i:0,raf:0},ART={url:{},busy:false,img:{}};let TK_NOTE_URL=null;
+/* v4.67.0: a főképernyőn a legnépszerűbb játék áll elöl – az összes játékos játékszámlálóinak összege (users.*N), naponta egyszer
+   lekérve és a telefonon tárolva; bejelentkezés nélkül (vagy amíg nincs adat) a saját, helyi játékszám dönt. Egyenlőségnél az eredeti sorrend. */
+const DECK_BASE=Object.fromEntries(DECK_G.map((x,i)=>[x[0],i])),POP_K='medve-pop',POP_L='medve-pc';let POP_BUSY=false;
+function popRead(k){try{const o=JSON.parse(localStorage.getItem(k)||'null');return o&&typeof o==='object'?o:null}catch(e){return null}}
+function popBump(k){const o=popRead(POP_L)||{};o[k]=(Number(o[k])||0)+1;try{localStorage.setItem(POP_L,JSON.stringify(o))}catch(e){}}
+function popScores(){const g=popRead(POP_K);if(g&&g.c&&Object.values(g.c).some(v=>v>0))return g.c;return popRead(POP_L)||{}}
+function deckSort(){const P=popScores();DECK_G.sort((a,b)=>(Number(P[b[0]])||0)-(Number(P[a[0]])||0)||DECK_BASE[a[0]]-DECK_BASE[b[0]])}
+function popLoad(){if(POP_BUSY||MODE!=='fb'||!UID||!DB||!navigator.onLine||!CLK.ok)return;const o=popRead(POP_K),d=budDay();if(o&&o.d===d&&o.u===UID)return;POP_BUSY=true;
+  DB.collection('users').get().then(qs=>{const c={};qs.forEach(x=>{const u=x.data()||{};for(const [g,f] of Object.entries(NF)){const v=Number(u[f]);if(v>0&&Number.isFinite(v))c[g]=(c[g]||0)+v}});
+    try{localStorage.setItem(POP_K,JSON.stringify({d,u:UID,c}))}catch(e){}DECK.sorted=false;
+    if(document.getElementById('deck')&&document.getElementById('harc')?.hidden!==false&&!ARC.more&&!document.body.classList.contains('rkon'))arcRender()}).catch(e=>console.warn('népszerűség',e&&e.code)).finally(()=>{POP_BUSY=false})}
+setInterval(popLoad,4000);
+const DECK={i:0,raf:0,sorted:false,once:false},ART={url:{},busy:false,img:{}};let TK_NOTE_URL=null;
 function deckImg(k){if(k==='k')return TK_NOTE_URL||(TK_NOTE_URL=tkNoteURL(6));return k==='b'?BEAR_SPRITE:k==='p'||k==='sr'?(PZH_FULL||PZH_SPRITE):k==='g'||k==='g2'?(GID_FULL||GID_SPRITE):k==='r'?'data:image/svg+xml;utf8,'+encodeURIComponent(SIL_RAW.raba.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('fill="currentColor"','fill="#1b1b12"')):SE_CARD}
 /* ===== ÖSSZES PÉNZEM – ZSETON: a játékterem egyetlen pénzneme. 1 zseton = 1 játékindítás (a Tüzér Derbybe a belépés ingyenes, ott a tét 1–50 zseton).
    Bevétel: minden aktívan játszott perc 1 zseton (a Derby kivételével); a Tüzér Kasszából naponta legfeljebb 20 zseton vehető ki;
@@ -659,7 +671,7 @@ function walOpen(note){if(WAL.ft===undefined)walLoad();WAL.note=typeof note==='s
 function walClose(){const o=$('#walov');if(o){o.hidden=true;o.innerHTML=''}clearInterval(WAL.ui);walSave();walSync()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wal]');if(!b)return;e.preventDefault();e.stopPropagation();walOpen()},true);
 function walHTML(){if(WAL.ft===undefined)walLoad();const L=zsPerk();return `<button type="button" class="walb" data-wal aria-label="Összes pénzem – ${L.n} fokozat"><i>🪙</i><span>ÖSSZES PÉNZEM<small>${L.i} ${L.n.toUpperCase()}</small></span><b data-walft>${zsTxt(WAL.ft)}</b></button>`}
-function gamesHTML(){const n=DECK_G.length,dg=dailyGame(),i0=Math.min(DECK.i,n-1),nn=x=>String(x).padStart(2,'0');
+function gamesHTML(){if(!DECK.sorted){const cur=DECK_G[DECK.i]&&DECK_G[DECK.i][0];deckSort();DECK.sorted=true;DECK.i=DECK.once?Math.max(0,DECK_G.findIndex(x=>x[0]===cur)):0;DECK.once=true}const n=DECK_G.length,dg=dailyGame(),i0=Math.min(DECK.i,n-1),nn=x=>String(x).padStart(2,'0');
   const tiles=DECK_G.map(([g,t,sub,bg,ac,ik,nw],i)=>{const u=ART.url[g];
     return `<button type="button" class="dtile${i===i0?' on':''}" data-game="${g}" data-i="${i}" aria-label="${t.replace(/&amp;/g,'&')} – ${sub}" data-st="--bg:${bg};--ac:${ac}">
       <span class="dbg"><img data-art="${g}" alt=""${u?` src="${u}" class="ok"`:''} decoding="async"></span>
@@ -668,29 +680,31 @@ function gamesHTML(){const n=DECK_G.length,dg=dailyGame(),i0=Math.min(DECK.i,n-1
   return `<section class="deck" id="deck"><div class="deckhd"><span class="cbanner">VÁLASSZ BEVETÉST!</span><i><b>${n} JÁTÉK</b><em id="deckN">${i0+1}/${n}</em></i></div>
     ${dailyHTML()}
     ${walHTML()}
-    <div class="deckwrap"><button type="button" class="deckar l cb" data-deck="-1" aria-label="Előző játék">${ic('left')}</button><div class="decktrack" id="deckT">${tiles}</div><button type="button" class="deckar r cb" data-deck="1" aria-label="Következő játék">${ic('right')}</button></div>
+    <div class="deckwrap"><button type="button" class="deckar l cb" data-deck="-1" aria-label="Előző (népszerűbb) játék">${ic('left')}</button><div class="decktrack" id="deckT">${tiles}</div><button type="button" class="deckar r cb" data-deck="1" aria-label="Következő játék">${ic('right')}</button></div>
     <div class="deckdots" id="deckD">${DECK_G.map((x,i)=>`<button type="button" class="${i===i0?'on':''}" data-deckto="${i}" aria-label="${i+1}. játék"></button>`).join('')}</div>
-    <p class="deckhint">${ic('left')} CSÚSZTASD OLDALRA A TÖBBI JÁTÉKHOZ ${ic('right')}</p>
+    <p class="deckhint">${ic('left')} GÖRGESS LEFELÉ A TÖBBI JÁTÉKHOZ · NÉPSZERŰSÉG SZERINT ${ic('right')}</p>
     <nav class="deckbar">${FB_ON&&!UID?`<button type="button" class="cb c-gold" data-more="auth">${ic('user')}<span>Belépés</span></button>`:''}<button type="button" class="cb c-red" data-rank="harc">${ic('medal')}<span>Dicsőségfal</span></button>${FB_ON&&UID?`<button type="button" class="cb c-blue" data-chat>${ic('chat')}<span>Chat</span></button>`:''}<button type="button" class="cb c-olive" data-more="1">${ic('menu')}<span>Továbbiak</span></button></nav></section>`}
 function deckTiles(){const t=document.getElementById('deckT');return t?[...t.children]:[]}
 function deckSet(i){const n=DECK_G.length;i=Math.max(0,Math.min(n-1,i));const ch=i!==DECK.i;DECK.i=i;const N=document.getElementById('deckN');if(N)N.textContent=(i+1)+'/'+n;
   deckTiles().forEach((b,k)=>b.classList.toggle('on',k===i));document.querySelectorAll('#deckD button').forEach((b,k)=>b.classList.toggle('on',k===i));return ch}
 function deckGo(i,smooth){const t=document.getElementById('deckT'),b=deckTiles()[Math.max(0,Math.min(DECK_G.length-1,i))];if(!t||!b)return;
-  t.scrollTo({left:b.offsetLeft-(t.clientWidth-b.offsetWidth)/2,behavior:smooth===false||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});deckSet(+b.dataset.i)}
+  const tr=t.getBoundingClientRect(),br=b.getBoundingClientRect();t.scrollTo({top:t.scrollTop+(br.top-tr.top)-(t.clientHeight-br.height)/2,behavior:smooth===false||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});deckSet(+b.dataset.i)}
 function deckInit(){const t=document.getElementById('deckT');if(!t)return;deckFit();deckGo(DECK.i,false);setTimeout(artStart,60);
-  t.addEventListener('scroll',()=>{if(DECK.raf)return;DECK.raf=requestAnimationFrame(()=>{DECK.raf=0;const c=t.scrollLeft+t.clientWidth/2;let best=0,bd=1e9;deckTiles().forEach((b,k)=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-c);if(d<bd){bd=d;best=k}});if(deckSet(best)){try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}}})},{passive:true})}
+  t.addEventListener('scroll',()=>{if(DECK.raf)return;DECK.raf=requestAnimationFrame(()=>{DECK.raf=0;const tr=t.getBoundingClientRect(),c=tr.top+tr.height/2;let best=0,bd=1e9;deckTiles().forEach((b,k)=>{const r=b.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-c);if(d<bd){bd=d;best=k}});if(deckSet(best)){try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}}})},{passive:true})}
 // a választó pontosan kitölti a képernyőt (görgetés nélkül)
 function deckSab(){let p=document.getElementById('sabProbe');if(!p){p=document.createElement('div');p.id='sabProbe';p.className='sabprobe';document.body.appendChild(p)}return p.offsetHeight||0}
 function deckFit(){const d=document.getElementById('deck');if(!d)return;const vh=(window.visualViewport&&visualViewport.height)||innerHeight,top=d.getBoundingClientRect().top+(window.scrollY||0);
   d.style.height=Math.max(260,Math.floor(vh-top-Math.max(8,deckSab())-6))+'px';
-  const t=document.getElementById('deckT');if(t){const tw=Math.round(Math.max(150,Math.min(t.clientWidth*.82,t.clientHeight*.76,470)));t.style.setProperty('--tw',tw+'px')}}
+  /* függőleges pakli: a kártya a sáv magasságának ~86%-a (fent-lent kilátszik a szomszéd), szélessége a sávé (max. 470 px) */
+  const t=document.getElementById('deckT');if(t){const h=t.clientHeight,th=Math.round(Math.max(200,h*.86)),tw=Math.round(Math.max(150,Math.min(t.clientWidth-36,470,th*1.25)));t.style.setProperty('--tw',tw+'px');t.style.setProperty('--th',th+'px');t.style.setProperty('--tp',Math.max(6,Math.round((h-th)/2))+'px')}}
 addEventListener('resize',()=>{deckFit();deckGo(DECK.i,false)});addEventListener('orientationchange',()=>setTimeout(()=>{deckFit();deckGo(DECK.i,false)},250));
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-deck],[data-deckto]');if(!t)return;deckGo(t.dataset.deckto!=null?+t.dataset.deckto:DECK.i+(+t.dataset.deck))});
 document.addEventListener('keydown',e=>{if(!document.getElementById('deck')||document.getElementById('harc')?.hidden===false||ARC.more||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
-  if(e.key==='ArrowRight'){deckGo(DECK.i+1);e.preventDefault()}else if(e.key==='ArrowLeft'){deckGo(DECK.i-1);e.preventDefault()}else if(e.key==='Enter'&&e.target===document.body){gameStart(DECK_G[DECK.i][0])}});
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){deckGo(DECK.i+1);e.preventDefault()}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){deckGo(DECK.i-1);e.preventDefault()}else if(e.key==='Enter'&&e.target===document.body){gameStart(DECK_G[DECK.i][0])}});
 function gameStart(k){dailyMark(k);if(!gamesOn()){toast('A játékokat az admin kikapcsolta.');return}if(FB_ON&&!UID&&navigator.onLine){toast(AUTHREADY?'Előbb lépj be vagy regisztrálj!':'Kapcsolódás… várj egy pillanatot.');arcMore('auth');return}
   // játéktermi érme: minden indítás 100 Ft (a Derbyben a tét a költség). Ha nincs rá pénz, a tárca nyílik meg az érmeverővel.
   if(k!=='lovi'){if(walFt(0)<1){walOpen('Nincs zsetonod a játékhoz – koppints 100-at az érmeverőn, és kapsz '+WAL_TAPWIN+'-at!');return}walFt(-1)}
+  popBump(k);if(k==='lovi'||k==='shotrun')playCount(k);
   k==='harc'?harcOpen():k==='drone'?mgOpen():k==='terep'?gtOpen():k==='rakodo'?rkOpen():k==='sere'?seOpen():k==='kassza'?tkOpen():k==='shotrun'?srOpen():k==='lovi'?lvOpen():gvOpen()}
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('#main [data-game]');if(!g)return;e.stopPropagation();
   if(g.classList.contains('dtile')&&+g.dataset.i!==DECK.i){deckGo(+g.dataset.i);return}
@@ -4214,7 +4228,7 @@ function fbOwnLocal(uid){let o=null;try{o=localStorage.getItem('medve-owner')}ca
    Csak admin indíthatja: minden felhasználó dokumentumából törli a rekordokat, a játékszámlálókat és a Kassza-állást,
    és mindenkinél beírja a nullázás idejét (lbReset). Minden telefon ebből tudja meg, hogy a helyben tárolt régi
    rekordjait el kell dobnia – így azok nem töltődnek vissza a szerverre, és a régi eltérések is eltűnnek. */
-const LB_FIELDS=['harcBest','harcAt','droneBest','droneAt','gtBest','gtBestAt','gkBest','gkBestAt','rkBest','rkBestAt','rkhBest','rkhBestAt','sereBest','sereBestAt','harcN','droneN','gtN','gkN','rkN','sereN','tkN','tkFt','tkGive','tkOwn','tkOwnF','tkWk','tkWg','tkAt','tkSt','lastPlay','lbSeen'];
+const LB_FIELDS=['harcBest','harcAt','droneBest','droneAt','gtBest','gtBestAt','gkBest','gkBestAt','rkBest','rkBestAt','rkhBest','rkhBestAt','sereBest','sereBestAt','harcN','droneN','gtN','gkN','rkN','sereN','tkN','lvN','srN','tkFt','tkGive','tkOwn','tkOwnF','tkWk','tkWg','tkAt','tkSt','lastPlay','lbSeen'];
 async function lbResetAll(){if(USERDOC?.role!=='admin'){toast('Ehhez admin jog kell.');return}if(!navigator.onLine){toast('Ehhez internet kell.');return}
   const w=prompt('Minden játék ranglistája, a játékszámlálók és a Kassza-állás MINDENKINÉL törlődik. Nem vonható vissza.\nÍrd be: NULLÁZÁS');if((w||'').trim().toUpperCase()!=='NULLÁZÁS'){toast('Nullázás megszakítva.');return}
   const del=firebase.firestore.FieldValue.delete(),now=srvNow();let done=0;
