@@ -13,10 +13,18 @@
 
 # M.E.D.V.E. Arcade
 
-**Aktuális verzió: 4.64.2** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
+**Aktuális verzió: 4.65.0** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
 
 Telepíthető (PWA) játékgyűjtemény katonai témájú mini-játékokkal:
 M.E.D.V.E. H.A.R.C., Meat Grinder, Gidrán Terep, Gidrán Konvoj, Rába Rakodó, SERE Kitörés, Tüzér Kassza, Shot&Run, Tüzér Derby.
+
+**v4.65.0:** **Tüzér Kassza – számok, kijelzések, elrendezés javítása.**
+- Nagy összegek: a kerekítés miatt eddig „10,00 milliárd”, „100,0 milliárd”, sőt „1000 milliárd” is megjelenhetett (1 billió helyett). Most lefelé kerekít, és soha nem ugrik át a következő egységbe. Hibás szám (NaN) „∞” helyett 0-ként jelenik meg.
+- Tört összegek: a 0,5 Ft-os koppintásnál a felrepülő összeg „+0”, a „koppintás” sor „0 Ft” volt. Most „+0,5” / „0,54 Ft” látszik.
+- Kombósáv: a szorzó „-1.09”-nek látszott (a betűtípusban a × kötőjelnek tűnt, és tizedespont volt). Most „x1,09”. Az Ütegszellem szorzója is tizedesvesszővel jelenik meg.
+- A hónap a lapokon „2026. december” formában látszik („2026-12” helyett), a Hónapok fülön is.
+- Keskeny (pl. 320 px-es) kijelzőn az árfolyam- és termeléscímke nem csúszik a „Hónap vége” chip alá. Ha nem fér ki, a vége levágódik; a termelés (Ft/mp) került előre.
+- Felugró üzenetek: eddig a képernyő felénél keskenyebbre törtek (magas, keskeny buborék), és a Kasszában eltakarták az ÜTEGBE TOL gombot. Most egy-két sorosak, és a gombsor fölött jelennek meg.
 
 **v4.64.2:** **Tüzér Kassza – a havi verseny tényleg nulláról indul a főképernyőn.** A havi összeg (`tkWg`) eddig is nullázódott hónap 1-jén, de a Kassza főképernyője – az élő futóverseny (kis katonák), az ÜTEG-számláló és a felirat – alapból az összesített (sosem nullázódó) befizetést mutatta, így hónapváltás után is az előző havi állás látszott. Mostantól alapból a havi verseny látszik (a lapon továbbra is átváltható Összesítettre); a pénzhalom a bázison továbbra is az összesítettet mutatja. A kijelzés hónapváltáskor azonnal újraszámolódik.
 
