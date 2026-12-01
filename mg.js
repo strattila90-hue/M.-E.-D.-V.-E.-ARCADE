@@ -13,6 +13,10 @@ const UM = 10;              // egység / méter
 const STEP = 16;            // talaj-mintavétel (egység)
 const GRAV = 300;           // gravitáció (egység/s²)
 const SAVE_KEY = 'medve-mg-v1';
+// TUNING (kozmetika): fényezés (a gyári terepminta a kép árnyalását megtartva átszíneződik) és matrica
+const PAINTS = [{n: 'Terepminta', t: null, sw: '#5b6136'}, {n: 'Sivatag', t: '#d9b06a', sw: '#d9b06a'}, {n: 'Városi szürke', t: '#8f98a4', sw: '#8f98a4'}, {n: 'Éjfekete', t: '#2e2e36', sw: '#2e2e36'}, {n: 'Vérvörös', t: '#b8281e', sw: '#b8281e'}, {n: 'Toxikus zöld', t: '#6fe03a', sw: '#6fe03a'}];
+const DECALS = [{n: 'Nincs'}, {n: 'Koponya'}, {n: 'Kapszli'}, {n: 'Lángok'}];
+const PAINT_COST = 300, DECAL_COST = 200;
 const VER = 4;
 
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -167,7 +171,7 @@ const ZT = {
    5. ÁLLAPOT, MENTÉS
    ============================================================================ */
 const MG = {raf: 0, run: false};
-function blankSave() { return {v: VER, cash: 0, up: Object.fromEntries(UPG.map(u => [u.k, 0])), best: STAGES.map(() => 0), done: STAGES.map(() => 0), unl: 1, tot: 0, runs: 0, kills: 0, stage: 0, bend: 0} }
+function blankSave() { return {v: VER, cash: 0, up: Object.fromEntries(UPG.map(u => [u.k, 0])), best: STAGES.map(() => 0), done: STAGES.map(() => 0), unl: 1, tot: 0, runs: 0, kills: 0, stage: 0, bend: 0, paint: 0, paints: PAINTS.map((_, i) => i ? 0 : 1), decal: 0, decals: DECALS.map((_, i) => i ? 0 : 1)} }
 function load() {
   let s = null; try { s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') } catch (e) {}
   const b = blankSave(); if (!s || typeof s !== 'object') return b;
@@ -179,6 +183,8 @@ function load() {
   if ((s.v | 0) < 3) { o.best.splice(1, 0, 0); o.done.splice(1, 0, 0); if (o.unl >= 2) o.unl++; if (o.stage >= 1) o.stage++ }
   if ((s.v | 0) < 4) { o.best.splice(2, 0, 0); o.done.splice(2, 0, 0); if (o.unl >= 3) o.unl++; if (o.stage >= 2) o.stage++; o.unl = clamp(o.unl, 1, STAGES.length); o.stage = clamp(o.stage, 0, o.unl - 1) }
   o.bend = clamp(+o.bend || 0, 0, 1);
+  o.paints = PAINTS.map((_, i) => i === 0 || (Array.isArray(s.paints) && s.paints[i]) ? 1 : 0); o.paint = o.paints[o.paint | 0] ? o.paint | 0 : 0;
+  o.decals = DECALS.map((_, i) => i === 0 || (Array.isArray(s.decals) && s.decals[i]) ? 1 : 0); o.decal = o.decals[o.decal | 0] ? o.decal | 0 : 0;
   o.v = VER; for (const k of ['best', 'done']) { while (o[k].length < STAGES.length) o[k].push(0); o[k] = o[k].slice(0, STAGES.length).map(v => Math.max(0, +v || 0)) }
   return o;
 }
@@ -335,7 +341,7 @@ function carFx(car, c0) {
     if (Math.random() < K.fuel) { car.fire = 8; if (Math.random() < .4) setTimeout(() => { if (MG.trk && !MG.end) { explode(car.x, gBase(car.x) - K.H * .6, 95 + K.m * 14, 160 + K.m * 40, 'car'); const V = MG.V; if (Math.hypot(V.x - car.x, V.y - car.x * 0 - gBase(car.x)) < 140) hurt(5 * (1 - V.fprot), 'carboom') } }, 450 + Math.random() * 500) }
   }
   if (c0 < .94 && c >= .94) { // végleg összelapult
-    dust(5); car.st |= 8; sndCrunch(1.3); MG.pts += Math.round(8 * K.m); MG.cash += Math.round(2 * K.m); floatTxt(cx, y - K.H - 12, '+' + Math.round(2 * K.m) + ' kupak', '#9dff7a');
+    dust(5); car.st |= 8; MG.crushed = (MG.crushed || 0) + 1; sndCrunch(1.3); MG.pts += Math.round(8 * K.m); MG.cash += Math.round(2 * K.m); floatTxt(cx, y - K.H - 12, '+' + Math.round(2 * K.m) + ' kupak', '#9dff7a');
     for (let i = 0; i < 6; i++) MG.fx.push({k: 'puff', x: cx + rnd(-hl, hl), y: y - 4, r: rnd(14, 26) * big, t: 0, d: rnd(.9, 1.6), c: '90,80,70'});
   }
 }
@@ -350,14 +356,14 @@ function carStep(dt) {
       // nekiütközés: az orr a karosszériába fúródik
       const top = gBase(fx) - K.H * cCrush(cProf(car, car.fl ? .5 + (fx - car.x) / car.L : .5 - (fx - car.x) / car.L), car.c);
       if (fx > x0 - 12 && fx < car.x && fy > top - 16 && (fwd > 8 || (MG.inp.gas && V.fuel > 0))) {
-        car.c = Math.min(1, car.c + dt * (1 + Math.max(0, fwd) / 55 + V.fm * .25) / cm);
+        MG.crushT = .8; car.c = Math.min(1, car.c + dt * (1 + Math.max(0, fwd) / 55 + V.fm * .25) / cm);
         car.vx = Math.max(car.vx, fwd * .75);
         V.vx -= cA * Math.min(Math.max(fwd, 0), 130) * Math.min(1, dt * 3.2 * K.m / (1 + V.fm * .4)); V.vy -= sA * Math.min(Math.max(fwd, 0), 130) * Math.min(1, dt * 3.2 * K.m / (1 + V.fm * .4));
         if (!car.hit && fwd > 60) { car.hit = 1; hurt(Math.min(5, .8 * K.m) * (1 - V.fprot), 'car'); MG.shake = Math.max(MG.shake, .4) }
       }
       // súly alatt: a lánctalp-görgők lapítják
       let load = 0; for (let wi = 0; wi < WHEELS.length; wi++) if (V.sT[wi] && !WHEELS[wi].s) { const hx = vPt(V, WHEELS[wi].lx, 21)[0]; if (hx > x0 && hx < x1) load++ }
-      if (load) car.c = Math.min(1, car.c + dt * (.5 + .28 * load) / cm);
+      if (load) { MG.crushT = .8; car.c = Math.min(1, car.c + dt * (.5 + .28 * load) / cm) }
     }
     car.x += car.vx * dt; car.vx *= Math.pow(car.c > .6 ? .002 : .06, dt);
     if (car.c !== c0) carFx(car, c0);
@@ -441,7 +447,7 @@ function makeVeh() {
     fm: el.m, fdps: el.dps, fsr: el.sr, fext: el.ext, fprot: el.fp, fuel: tk.l, fuel0: tk.l,
     ammo: ag.am, rl: 0, rl0: ag.rl, boost: bo.cap, boost0: bo.cap, bth: bo.th,
     track: 0, contact: 0, air: 0, flipT: 0, stuckT: 0, noFuelT: 0, grind: 0, mgA: 0, mgT: 0, mgCd: 0, boosting: 0, blood: [], lastLand: 0,
-    bend: bend0, dead: 0, mines: 0, mineCd: 0, flame: 0, flame0: 0, fHeat: 0, lz: null, lzOn: 0, tA: 0, tCd: 0, tF: 0, tAng: 0, tgt: null, susT: su.T, ks: su.k, cs: su.cs, sc: new Float32Array(WHEELS.length), sv: new Float32Array(WHEELS.length), sy: new Float32Array(WHEELS.length), sT: new Uint8Array(WHEELS.length), pitchRate: 0};
+    bend: bend0, paint: MG.sv.paint | 0, decal: MG.sv.decal | 0, dead: 0, mines: 0, mineCd: 0, flame: 0, flame0: 0, fHeat: 0, lz: null, lzOn: 0, tA: 0, tCd: 0, tF: 0, tAng: 0, tgt: null, susT: su.T, ks: su.k, cs: su.cs, sc: new Float32Array(WHEELS.length), sv: new Float32Array(WHEELS.length), sy: new Float32Array(WHEELS.length), sT: new Uint8Array(WHEELS.length), pitchRate: 0};
   for (let i = 0; i < WHEELS.length; i++) if (!WHEELS[i].s) { V.sc[i] = su.T * .35; V.sy[i] = su.T / 2 - V.sc[i] }
   const mn = ST('akna'); V.mines = V.mines0 = mn.mn; V.mdm = mn.md; V.mrad = mn.mr; V.rg = ST('javit').rg;
   const fl = ST('lang'); V.flame = V.flame0 = fl.fl; V.fr = fl.fr; V.fd = fl.fd; V.lz = ST('lezer'); V.tw = ST('torony');
@@ -546,7 +552,7 @@ function dustBurst(x, y, n, vt) { for (let i = 0; i < n; i++) { if (MG.dust.leng
 function newRun(si) {
   MG.trk = buildStage(si);
   MG.V = makeVeh();
-  Object.assign(MG, {t: 0, z: [], grab: [], dust: [], flames: [], beams: [], mines: [], stillT: 0, rearT: 0, rearWarn: 0, blastQ: null, blastT: 0, flash: 0, parts: [], gibs: [], guts: [], dec: [], corpses: [], fx: [], shells: [], ebul: [], txt: [], tracers: [],
+  Object.assign(MG, {t: 0, z: [], grab: [], dust: [], flames: [], beams: [], mines: [], stillT: 0, rearT: 0, rearWarn: 0, blastQ: null, blastT: 0, flash: 0, crushed: 0, crushT: 0, parts: [], gibs: [], guts: [], dec: [], corpses: [], fx: [], shells: [], ebul: [], txt: [], tracers: [],
     kills: 0, kt: {}, hurtBy: {}, started: 0, askK: 0, grace: 0, pxT: 0, pxX: 220, pts: 0, cash: 0, combo: 0, comboT: 0, bestCombo: 0, shake: 0, slow: 1, end: null, endT: 0, maxX: 220, hordeMsg: 0, sndT: {}});
   MG.cam = {x: MG.V.x - 200, y: MG.V.y - 260, s: 1};
   MG.inp = {gas: 0, brk: 0, tl: 0, tr: 0, boost: 0, fire: 0, fireH: 0, flame: 0};
@@ -556,7 +562,7 @@ function newRun(si) {
 function driftDecal(x) { MG.dec.push({x, w: rnd(10, 28), c: '#3a0808', a: .5, g: 1, tw: 0}) }
 
 function spawnZ(s) {
-  const D = ZT[s.t], z = {t: s.t, D, x: s.x, y: gY(s.x), vx: 0, vy: 0, hp: D.hp * MG.trk.S.hpm * ZSTR, st: 'walk', ph: Math.random() * 6, spd: rnd(D.spd[0], D.spd[1]) * ZSPD,
+  const D = ZT[s.t], z = {t: s.t, D, x: s.x, y: gY(s.x), vx: 0, vy: 0, hp: D.hp * MG.trk.S.hpm * ZSTR * (D.golem ? 1 : .72 + .28 * clamp(s.x / (UM * 700), 0, 1)), st: 'walk', ph: Math.random() * 6, spd: rnd(D.spd[0], D.spd[1]) * ZSPD,
     dir: -1, hitT: 0, hitCd: 0, cd: rnd(1, 3), armL: D.mon ? 0 : 1, armR: D.mon ? 0 : 1, head: D.mon ? 0 : 1, down: 0, bleed: 0, sc: rnd(.92, 1.1), sk: Math.floor(Math.random() * 4), horde: s.horde};
   z.hp0 = z.hp; MG.z.push(z);
 }
@@ -667,8 +673,9 @@ function update(dt) {
     const sp = Math.hypot(V.vx, V.vy);
     if (V.x >= T.fin) finish('win');
     if (inp.gas || inp.brk || V.x > 260) MG.started = 1;
+    MG.crushT = Math.max(0, (MG.crushT || 0) - dt);
     // ha a gép áll, hátulról is rátámadnak a lények
-    if (MG.started && sp < 14 && V.fuel > 0) MG.stillT = (MG.stillT || 0) + dt; else MG.stillT = Math.max(0, (MG.stillT || 0) - dt * 2.5);
+    if (MG.started && sp < 14 && V.fuel > 0 && !(MG.crushT > 0)) MG.stillT = (MG.stillT || 0) + dt; else MG.stillT = Math.max(0, (MG.stillT || 0) - dt * 2.5);
     if (MG.stillT > 1.4) { MG.rearT = (MG.rearT || 0) - dt; if (MG.rearT <= 0) { MG.rearT = rnd(1.3, 2.3) / (1 + Math.min(1.6, (MG.stillT - 1.4) / 7)); spawnRear() } }
     MG.rearWarn = Math.max(0, (MG.rearWarn || 0) - dt);
     // felborulva: rövid idő után megkérdezi, feladod-e (a billentéssel még vissza lehet fordulni)
@@ -676,7 +683,9 @@ function update(dt) {
     if (V.fuel <= 0) { if (sp < 8) V.noFuelT += dt; if (V.noFuelT > 1.2) finish('fuel') }
     // megállt / nem halad: ha ~3 mp-ig áll, vagy 4 mp alatt alig jutott előre (pl. ide-oda ringatózik), megkérdezi, feladod-e
     if (MG.started && V.fuel > 0) {
-      if (sp < 8) V.stuckT += dt; else V.stuckT = Math.max(0, V.stuckT - dt * 2);
+      const held = MG.crushT > 0 || MG.z.some(z => z.hold);   // autót zúz vagy a Gólem fogja: ez nem „elakadás”
+      if (held) MG.grace = Math.max(MG.grace, MG.t + 3);
+      if (sp < 8 && !held) V.stuckT += dt; else V.stuckT = Math.max(0, V.stuckT - dt * 2);
       if (V.stuckT > (MG.grab.length ? 4 : 3)) askStuck('stuck');
       if (MG.t - MG.pxT >= 4) { if (MG.maxX - MG.pxX < 28 && MG.t > MG.grace) askStuck('stuck'); MG.pxT = MG.t; MG.pxX = MG.maxX }
     }
@@ -939,6 +948,19 @@ function drawSoot(c, V) {
   c.fillStyle = 'rgba(255,90,20,.35)'; c.fillRect(-60, -30, 40, 5); c.fillRect(10, -44, 30, 4);
   c.restore();
 }
+const TINT = new Map();
+function paintedBody(img, pi) { // átfestett törzs: a gyári kép árnyalása megmarad, a színe cserélődik (egyszer készül el, gyorsítótárból jön)
+  const P = PAINTS[pi | 0]; if (!P || !P.t || !img || !img.naturalWidth) return img;
+  let cv = TINT.get(pi); if (cv && cv._src === img) return cv;
+  cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight; const x = cv.getContext('2d');
+  x.drawImage(img, 0, 0); x.globalAlpha = .66; x.fillStyle = P.t; x.fillRect(0, 0, cv.width, cv.height); x.globalAlpha = 1;
+  x.globalCompositeOperation = 'multiply'; x.drawImage(img, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0);
+  cv._src = img; cv.complete = true; cv.naturalWidth = cv.width; TINT.set(pi, cv); return cv;
+}
+function decalSkull(c, x, y, r) { c.save(); c.translate(x, y); c.strokeStyle = '#8a0808'; c.lineWidth = r * .14; c.beginPath(); c.arc(0, 0, r * 1.08, 0, 7); c.stroke(); c.fillStyle = '#e8dcc0'; c.beginPath(); c.arc(0, -r * .12, r * .78, 0, 7); c.fill(); c.fillRect(-r * .45, r * .38, r * .9, r * .5); c.fillStyle = '#1a0f0b'; c.beginPath(); c.arc(-r * .3, -r * .15, r * .23, 0, 7); c.arc(r * .3, -r * .15, r * .23, 0, 7); c.fill(); c.fillRect(-r * .06, r * .1, r * .12, r * .22); for (let i = 0; i < 3; i++) c.fillRect(-r * .3 + i * r * .3, r * .5, r * .09, r * .3); c.restore() }
+function decalCap(c, x, y, r) { c.save(); c.translate(x, y); c.fillStyle = '#c9a227'; c.beginPath(); for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, rr = i % 2 ? r * .88 : r; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) } c.closePath(); c.fill(); c.fillStyle = '#e0bd4a'; c.beginPath(); c.arc(0, 0, r * .68, 0, 7); c.fill(); c.fillStyle = '#7a5a10'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .18 : r * .46; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) } c.closePath(); c.fill(); c.restore() }
+function decalFlames(c) { // lángnyelvek a páncélszoknya alján
+  c.save(); for (let i = 0; i < 7; i++) { const x0 = -98 + i * 19, h = 14 + (i % 3) * 5; const g = c.createLinearGradient(0, 8, 0, 8 - h); g.addColorStop(0, '#d9261c'); g.addColorStop(.55, '#ff7a1e'); g.addColorStop(1, '#ffd24a'); c.fillStyle = g; c.beginPath(); c.moveTo(x0, 8); c.quadraticCurveTo(x0 + 2, 8 - h * .5, x0 + 9, 8 - h); c.quadraticCurveTo(x0 + 11, 8 - h * .45, x0 + 17, 8); c.closePath(); c.fill() } c.restore() }
 function drawMines(c, now) { for (const m of MG.mines || []) { c.fillStyle = '#2a2a26'; c.beginPath(); c.ellipse(m.x, m.y - 2, 8, 3.2, 0, 0, 7); c.fill(); c.fillStyle = '#4a4a44'; c.fillRect(m.x - 5, m.y - 5.4, 10, 3); c.fillStyle = m.st && Math.sin(now / 130 + m.x) > 0 ? '#ff3b30' : '#5a1410'; c.fillRect(m.x - 1, m.y - 7, 2, 2) } }
 
 /* ---------- a PzH felrobbanása: tűzgömb, lökéshullám, szétrepülő alkatrészek, másodlagos robbanások, égő roncs ---------- */
@@ -1280,6 +1302,8 @@ function draw(now) {
   if (MG.comboShow) { const k = MG.comboShow.t; c.save(); c.translate(W / 2, H * .3); const s = 1 + Math.max(0, k - 1) * 2; c.scale(s, s); c.font = `900 ${Math.min(42, 22 + MG.comboShow.n)}px Anton, Impact, sans-serif`; c.textAlign = 'center'; c.globalAlpha = Math.min(1, k * 2); c.fillStyle = '#000'; c.fillText(`×${MG.comboShow.n} ${MG.comboShow.n >= 12 ? 'HÚSDARÁLÓ!' : MG.comboShow.n >= 7 ? 'VÉRFÜRDŐ!' : 'KOMBÓ!'}`, 2, 2); c.fillStyle = MG.comboShow.n >= 12 ? '#ff3b30' : '#ffd24a'; c.fillText(`×${MG.comboShow.n} ${MG.comboShow.n >= 12 ? 'HÚSDARÁLÓ!' : MG.comboShow.n >= 7 ? 'VÉRFÜRDŐ!' : 'KOMBÓ!'}`, 0, 0); c.restore() }
   if (MG.flash > 0) { c.fillStyle = `rgba(255,236,190,${Math.min(1, MG.flash * 1.15).toFixed(2)})`; c.fillRect(0, 0, W, H) }
   if (MG.rearWarn > 0 && !MG.end && Math.sin(now / 100) > -.3) { c.font = '900 22px Anton, Impact, sans-serif'; c.textAlign = 'left'; c.fillStyle = '#000'; c.fillText('HÁTULRÓL TÁMADNAK!', 56, H * .3 + 2); c.fillStyle = '#ff5a3a'; c.fillText('HÁTULRÓL TÁMADNAK!', 54, H * .3); drawWarn(c, 30, H * .3 - 8, 14); c.beginPath(); c.fillStyle = '#ff5a3a'; c.moveTo(14, H * .3 + 18); c.lineTo(36, H * .3 + 8); c.lineTo(36, H * .3 + 28); c.fill() }
+  { const gz = MG.z.find(z => z.D.golem && z.st !== 'dead' && Math.abs(z.x - V.x) < 800);
+    if (gz && !MG.end) { const bw = Math.min(W * .5, 320), bx = (W - bw) / 2, by = H * .25; c.fillStyle = 'rgba(0,0,0,.66)'; c.fillRect(bx - 2, by - 2, bw + 4, 14); c.fillStyle = gz.hold ? '#ff9a2a' : '#c0261c'; c.fillRect(bx, by, bw * Math.max(0, gz.hp) / gz.hp0, 10); c.font = '800 11px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#000'; c.fillText(gz.hold ? 'ZOMBI-GÓLEM – FOGJA A CSÖVET!' : 'ZOMBI-GÓLEM', W / 2 + 1, by - 4); c.fillStyle = '#fff'; c.fillText(gz.hold ? 'ZOMBI-GÓLEM – FOGJA A CSÖVET!' : 'ZOMBI-GÓLEM', W / 2, by - 5) } }
   if (MG.hordeMsg > 0 && Math.sin(now / 110) > -.3) { c.font = '900 26px Anton, Impact, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#000'; c.fillText('HORDA ELŐTTED', W / 2 + 2, H * .2 + 2); c.fillStyle = '#ff5a3a'; c.fillText('HORDA ELŐTTED', W / 2, H * .2); const tw = c.measureText('HORDA ELŐTTED').width / 2 + 26; drawWarn(c, W / 2 - tw, H * .2 - 11, 15); drawWarn(c, W / 2 + tw, H * .2 - 11, 15) }
   if (V.flipT > .3 && !MG.end) { c.font = '900 20px Anton, Impact, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ffd24a'; c.fillText('FELBORULTÁL! BILLENTS VISSZA! ' + Math.max(0, 2.2 - V.flipT).toFixed(1).replace('.', ','), W / 2, H * .42) }
 }
@@ -1716,11 +1740,12 @@ function drawVeh(c, V, now, up, live) {
   if (!V.dead) { c.save(); c.translate(PIV[0], PIV[1]); c.rotate(GUN_A); const bd = V.bend || 0;
     if (BI.complete && BI.naturalWidth) { if (bd < .02) c.drawImage(BI, 6 * k, -28 * k, 466 * k, 61 * k); else { const iw = BI.naturalWidth, ih = BI.naturalHeight, sw = 466 * k / BSEG; c.translate(6 * k, 0); for (let i = 0; i < BSEG; i++) { c.drawImage(BI, i * iw / BSEG, 0, iw / BSEG + .5, ih, 0, -28 * k, sw + .8, 61 * k); c.translate(sw, 0); c.rotate(bd * BMAX * 2 * (i + 1) / (BSEG * (BSEG + 1))) } } }
     if (!up.agyu && bd < .02) { c.fillStyle = '#b22'; c.fillRect(470 * k, -6 * k, 4, 12 * k) } c.restore() }
-  if (BO.complete && BO.naturalWidth) c.drawImage(BO, -PCX * k, 10 - PBY * k, 738 * k, 180 * k);
+  const BP = paintedBody(BO, V.paint); if (BP.complete && BP.naturalWidth) c.drawImage(BP, -PCX * k, 10 - PBY * k, 738 * k, 180 * k);
   else { c.fillStyle = '#5b6136'; c.fillRect(-118, -50, 118, 40); c.fillRect(-118, -18, 220, 26) }
   // német felségjel lefedése (mint a DroneRunban)
   c.fillStyle = '#3d4a2c'; c.beginPath(); c.ellipse((196 - PCX) * k, 10 + (95 - PBY) * k, 17 * k, 17 * k, 0, 0, 7); c.fill();
   c.fillStyle = '#4a3c28'; c.beginPath(); c.ellipse((192 - PCX) * k, 10 + (99 - PBY) * k, 9 * k, 7 * k, .4, 0, 7); c.fill();
+  { const dc = V.decal | 0, ex = (196 - PCX) * k, ey = 10 + (95 - PBY) * k; if (dc === 1) decalSkull(c, ex, ey, 15 * k); else if (dc === 2) decalCap(c, ex, ey, 15 * k); else if (dc === 3) decalFlames(c) }
   // rozsda
   c.fillStyle = '#7a4a2a'; c.globalAlpha = .35; c.beginPath(); c.arc(-90, -4, 7, 0, 7); c.arc(40, -6, 5, 0, 7); c.arc(-30, -40, 5, 0, 7); c.fill(); c.globalAlpha = 1;
   // páncélzat
@@ -1923,6 +1948,7 @@ function onScr(e) {
   else if (a === 'stage') { const i = +b.dataset.i; if (i < MG.sv.unl) { MG.sv.stage = i; save(); newRun(i); showShop() } }
   else if (a === 'buy') buy(b.dataset.k);
   else if (a === 'fix') fixBarrel();
+  else if (a === 'tune') tune(b.dataset.t, +b.dataset.i);
   else if (a === 'reset') { if (confirm('Biztosan törlöd a mentést? Minden fejlesztés és kupak elvész.')) { MG.sv = blankSave(); save(); newRun(0); showShop() } }
 }
 function setPhase(p) {
@@ -1963,6 +1989,9 @@ function showShop() {
    ${sv.bend > .02 ? `<div class="mgfix"><div>${ico('cannon')}<b>A löveg csöve elhajlott (${Math.round(sv.bend * 100)}%)</b><span>A Zombi-Gólem elhajlította – amíg nem javítod, a főágyú nem tüzel.</span></div><button type="button" class="mgbuy${sv.cash < fixCost() ? ' poor' : ''}" data-act="fix">${ico('wrench')} Javítás · ${ico('coin')} ${n0(fixCost())}</button></div>` : ''}
    <div class="mglbl">PÁLYA</div><div class="mgstgs">${stg}</div>
    <button type="button" class="btn pri mgbig" data-act="go">${ico('play')} INDULÁS – ${esc(STAGES[sv.stage].n)}</button>
+   <div class="mglbl">TUNING <small>– fényezés és matrica: az átállítás ingyen, új ${PAINT_COST} / ${DECAL_COST} kupak</small></div>
+   <div class="mgtune">${PAINTS.map((p, i) => `<button type="button" class="mgpt${sv.paint === i ? ' on' : ''}${sv.paints[i] ? '' : ' lock'}" data-act="tune" data-t="paint" data-i="${i}" style="--pc:${p.sw}"><i></i><small>${esc(p.n)}</small>${sv.paints[i] ? '' : `<b>${ico('coin')} ${PAINT_COST}</b>`}</button>`).join('')}</div>
+   <div class="mgtune">${DECALS.map((p, i) => `<button type="button" class="mgpt mgdc${sv.decal === i ? ' on' : ''}${sv.decals[i] ? '' : ' lock'}" data-act="tune" data-t="decal" data-i="${i}"><small>${esc(p.n)}</small>${sv.decals[i] ? '' : `<b>${ico('coin')} ${DECAL_COST}</b>`}</button>`).join('')}</div>
    <div class="mglbl">FEJLESZTÉSEK <small>– a feltételek a legnagyobb megtett távhoz kötöttek</small></div>
    <div class="mgups">${cards}</div>
    <div class="mgfoot"><button type="button" class="btn line" data-act="title">${ico('left')} Vissza</button> <button type="button" class="btn line" data-act="quit">Kilépés</button> <button type="button" class="btn line mgrst" data-act="reset">Mentés törlése</button></div>
@@ -1974,6 +2003,12 @@ function showShop() {
 function firePower(up) {
   const g = (k) => UPK[k].lv[up[k]].s, ag = g('agyu'), gp = g('gepp'), fl = g('lang'), lz = g('lezer'), tw = g('torony');
   return Math.sqrt(ag.am || 0) * (ag.dm || 0) / ((ag.rl || 9) * 10) + gp.rt * gp.dm / 3 + fl.fd * fl.fr / 800 + lz.nb * lz.dps / 12 + tw.rt * tw.dm * tw.nb / 8;
+}
+function tune(kind, i) {
+  const sv = MG.sv, own = kind === 'paint' ? sv.paints : sv.decals, cost = kind === 'paint' ? PAINT_COST : DECAL_COST; if (!own || i < 0 || i >= own.length) return;
+  if (!own[i]) { if (sv.cash < cost) { toast(`Ehhez ${n0(cost)} kupak kell – most ${n0(sv.cash)} van.`); return } sv.cash -= cost; own[i] = 1; sndPick() }
+  sv[kind] = i; save();
+  const sc = $('#mgScr .mgshop'), top = sc ? sc.scrollTop : 0; showShop(); const s2 = $('#mgScr .mgshop'); if (s2) s2.scrollTop = top;
 }
 const fixCost = () => Math.round(150 + (MG.sv.bend || 0) * 450);
 function fixBarrel() {
@@ -2009,7 +2044,7 @@ function showResult() {
   let rec = {best: score, rec: false}; try { rec = gSave('droneBest', score, 'medve-drone-best') } catch (e) {}
   setPhase('menu'); engStop(); try { rockStop(1.5) } catch (e) {}
   const why = {win: ico('flag') + ' ELÉRTED A MENEDÉKET!', dead: ico('boom') + ' SZÉTSZEDTÉK A PzH-T', flip: ico('rotr') + ' FELBORULTÁL', fuel: ico('fuel') + ' KIFOGYOTT AZ ÜZEMANYAG', stuck: ico('zombie') + ' ELAKADTÁL A HORDÁBAN', quit: ico('white') + ' FELADTAD'}[E.kind] || 'VÉGE';
-  const kl = Object.entries(MG.kt).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span>${esc(ZT[k].n)} <b>×${n}</b></span>`).join('');
+  const kl = Object.entries(MG.kt).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span>${esc(ZT[k].n)} <b>×${n}</b></span>`).join('') + (MG.crushed ? `<span>Összezúzott jármű <b>×${MG.crushed}</b></span>` : '');
   $('#mgScr').innerHTML = `<div class="mgcard mgres${win ? ' win' : ''}"><h3>${why}</h3>
    <div class="mgrd"><div class="mgprog sm"><i data-st="width:${clamp(dist / S.len * 100, 0, 100).toFixed(1)}%"></i><span>${ico('flag')}</span></div><b>${n0(dist)} m</b> / ${n0(S.len)} m ${newBest ? '<em class="hrec">ÚJ TÁVREKORD!</em>' : ''}</div>
    <div class="mgkl">${kl || '<span>Egy zombit sem daráltál le.</span>'}</div>
@@ -2068,7 +2103,7 @@ function drawPrev(now) {
   c.fillStyle = '#1a120c'; c.fillRect(0, P.H * .8, P.W, P.H * .2);
   const s = Math.min(P.W / 380, P.H / 120);
   c.save(); c.translate(P.W / 2 - 30 * s, P.H * .8 - 31 * s); c.scale(s, s);
-  const fake = {x: 0, y: 0, a: Math.sin(now / 1400) * .015, track: now / 40, mgA: Math.sin(now / 900) * .3, blood: [], grind: .4, fuel: 1, boosting: 0, bend: MG.sv.bend || 0};
+  const fake = {x: 0, y: 0, a: Math.sin(now / 1400) * .015, track: now / 40, mgA: Math.sin(now / 900) * .3, blood: [], grind: .4, fuel: 1, boosting: 0, bend: MG.sv.bend || 0, paint: MG.sv.paint | 0, decal: MG.sv.decal | 0};
   drawVeh(c, fake, now, MG.sv.up, false);
   c.restore();
 }
