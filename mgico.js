@@ -44,7 +44,7 @@ const ICONS = {
 };
 // ico('coin') → beágyazható SVG; cls: extra osztály. A kitöltés a CSS-ből jön: `.mgi{fill:currentColor}`.
 function ico(name, cls) {
-  const I = ICONS[name] || ICONS.sat, st = I[0] ? ` style="color:${I[0]};--ic2:${I[1]}"` : '';
+  const I = ICONS[name] || ICONS.sat, st = I[0] ? ` data-st="color:${I[0]};--ic2:${I[1]}"` : '';
   return `<svg class="mgi mgi-${name}${cls ? ' ' + cls : ''}" viewBox="0 0 32 32" aria-hidden="true" focusable="false"${st}>${I[2]}</svg>`;
 }
 export {ico, ICONS};

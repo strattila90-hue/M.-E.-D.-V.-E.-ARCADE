@@ -13,10 +13,14 @@
 
 # M.E.D.V.E. Arcade
 
-**Aktuális verzió: 4.67.0** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
+**Aktuális verzió: 4.69.0** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
 
 Telepíthető (PWA) játékgyűjtemény katonai témájú mini-játékokkal:
 M.E.D.V.E. H.A.R.C., Meat Grinder, Gidrán Terep, Gidrán Konvoj, Rába Rakodó, SERE Kitörés, Tüzér Kassza, Shot&Run, Tüzér Derby.
+
+**v4.69.0:** **Minden játék – automatizált hibakeresés (11 kör) és javítások.** Mind a 9 játékot (H.A.R.C., Meat Grinder, Terep, Konvoj, Rakodó, SERE, Kassza, Shot&Run, Derby) gépi „majomteszt” járta végig 11 körben: alap telefon, kis képernyő (iPhone SE), fekvő tájolás, gyenge telefon mód, offline, gyors ki-be kapcsolás, háttérbe tétel, átméretezés játék közben, 60 mp-es hosszú játék, billentyűzet (asztali gép) és tablet újranyitással. Figyelt: JS-hibák, `medve-errlog`, fagyott képkocka, bent ragadt ciklus (rAF-szivárgás), be nem zárható játék, CSP-sértés, hosszú feladatok. Javítva:
+- **Meat Grinder – az ikonok újra színesek.** Az `ico()` SVG-ikonok és a festékválasztó gombok `style=""` attribútummal kapták a színüket, amit a CSP (`style-src 'self'`) letiltott: játékonként 150+ konzolhiba, és minden ikon (érme, üzemanyag, páncél, fegyverek, zár…) egyszínű maradt. Mostantól `data-st` attribútum, a közös MutationObserver CSSOM-on alkalmazza.
+- **Vissza gomb / Escape – előbb a ranglista záródik.** Ha játék közben (pl. a Rakodó rekord-ablakából) megnyitott ranglista volt felül, az Android vissza gomb a játékot zárta be, a ranglista pedig a főmenü fölött maradt; asztalon az Escape a Rakodót / SERE-t is bezárta. Most a legfelső lap záródik először.
 
 **v4.67.0:** **Főképernyő – népszerűség szerinti sorrend, függőleges lapozás.**
 - A játékválasztó kártyái **fel-le görgethetők** (eddig oldalra). Mindig a középső kártya a kijelölt; billentyűzeten a ↑/↓ (és a ←/→) is lapoz, asztali gépen a nyilak fent és lent vannak.

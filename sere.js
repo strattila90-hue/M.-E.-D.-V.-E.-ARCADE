@@ -167,7 +167,7 @@ function seSetup(){const cv=$('#seCv');SE.cv=cv;SE.c=cv.getContext('2d');seReset
   const wrap=$('#seWrap'),down=e=>{if(e.target.closest&&e.target.closest('button,input,.setut'))return;e.preventDefault();saStart();if(SE.phase==='intro'&&SE.intro&&SE.intro.t>1){seIntroEnd();return}if(SE.phase==='td'){seTDTap(e);return}seTap(e)},
     up=()=>{};
   wrap.addEventListener('pointerdown',down);addEventListener('pointerup',up);addEventListener('pointercancel',up);SE.up=up;
-  SE.key=e=>{if(e.target&&e.target.tagName==='INPUT')return;const dn=e.type==='keydown';if(dn&&e.key==='Escape')seClose();if(dn&&(e.key==='p'||e.key==='P'))sePause();if(dn&&(e.key==='b'||e.key==='B'))seBag();
+  SE.key=e=>{if(e.target&&e.target.tagName==='INPUT')return;const dn=e.type==='keydown';if(dn&&e.key==='Escape'&&!document.body.classList.contains('rkon'))seClose();if(dn&&(e.key==='p'||e.key==='P'))sePause();if(dn&&(e.key==='b'||e.key==='B'))seBag();
     const km={ArrowRight:'walk',d:'walk',D:'walk',s:'stop',S:'stop',c:'crouch',C:'crouch',ArrowDown:'prone',x:'crawl',X:'crawl',ArrowLeft:'back',a:'back',A:'back'}[e.key];if(km){e.preventDefault();if(dn&&!e.repeat)seCmd(km)}};addEventListener('keydown',SE.key);addEventListener('keyup',SE.key);
   SE.dbar=$('#seDayBar');SE.dbG=$('#seDbG');SE.dbC=$('#seDbC');seFactBadge();SE.dbL=$('#seDbL');SE.dbR=$('#seDbR');SE.pad=$('#sePad');SE.pad.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-sc]');if(!b)return;e.preventDefault();saStart();seCmd(b.dataset.sc)});SE.pad.addEventListener('contextmenu',e=>e.preventDefault());
   SE.vis=()=>{if(document.hidden){seSave();if(SE.phase==='play'&&!SE.paused)sePause(true)}};document.addEventListener('visibilitychange',SE.vis);

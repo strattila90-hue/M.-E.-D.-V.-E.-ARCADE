@@ -1990,7 +1990,7 @@ function showShop() {
    <div class="mglbl">PÁLYA</div><div class="mgstgs">${stg}</div>
    <button type="button" class="btn pri mgbig" data-act="go">${ico('play')} INDULÁS – ${esc(STAGES[sv.stage].n)}</button>
    <div class="mglbl">TUNING <small>– fényezés és matrica: az átállítás ingyen, új ${PAINT_COST} / ${DECAL_COST} kupak</small></div>
-   <div class="mgtune">${PAINTS.map((p, i) => `<button type="button" class="mgpt${sv.paint === i ? ' on' : ''}${sv.paints[i] ? '' : ' lock'}" data-act="tune" data-t="paint" data-i="${i}" style="--pc:${p.sw}"><i></i><small>${esc(p.n)}</small>${sv.paints[i] ? '' : `<b>${ico('coin')} ${PAINT_COST}</b>`}</button>`).join('')}</div>
+   <div class="mgtune">${PAINTS.map((p, i) => `<button type="button" class="mgpt${sv.paint === i ? ' on' : ''}${sv.paints[i] ? '' : ' lock'}" data-act="tune" data-t="paint" data-i="${i}" data-st="--pc:${p.sw}"><i></i><small>${esc(p.n)}</small>${sv.paints[i] ? '' : `<b>${ico('coin')} ${PAINT_COST}</b>`}</button>`).join('')}</div>
    <div class="mgtune">${DECALS.map((p, i) => `<button type="button" class="mgpt mgdc${sv.decal === i ? ' on' : ''}${sv.decals[i] ? '' : ' lock'}" data-act="tune" data-t="decal" data-i="${i}"><small>${esc(p.n)}</small>${sv.decals[i] ? '' : `<b>${ico('coin')} ${DECAL_COST}</b>`}</button>`).join('')}</div>
    <div class="mglbl">FEJLESZTÉSEK <small>– a feltételek a legnagyobb megtett távhoz kötöttek</small></div>
    <div class="mgups">${cards}</div>

@@ -50,7 +50,7 @@ const budDayN=t=>{const p=budParts(t);return Math.round(Date.UTC(p.y,p.m-1,p.d)/
 function budMonthEnd(){const t=srvNow(),p=budParts(t),off=Date.UTC(p.y,p.m-1,p.d,p.h,p.mi)-Math.floor(t/6e4)*6e4;return Date.UTC(p.y,p.m,1)-off}
 
 /* ===== M.E.D.V.E. Arcade – játékgyűjtemény becenév+jelszó fiókkal és élő közös ranglistával (Firebase). ===== */
-const APP_VER='4.68.0',APP_DATE='2026.12.01.';
+const APP_VER='4.69.0',APP_DATE='2026.12.03.';
 let MODE='local',DB=null,UID=null,USERDOC=null,FS=null,ROLE=null,REALROLE=null,VIEWAS=null;
 const S={users:{}};const arr=c=>Object.values(S[c]||{});const V={};const STATUS={ok:['','ok']};
 function render(){}function scheduleRender(){}function isTech(){return false}const gamesOn=()=>true;
@@ -3663,7 +3663,7 @@ function rkSetup(){const cv=$('#rkCv');RK.cv=cv;RK.c=cv.getContext('2d');rkReset
     RK.s=Math.max(20,Math.min((r.width-12)/7.5,r.height/9));RK.camX0=-RK_BC+(r.width/2-8)/RK.s;if(RK.camX==null)RK.camX=RK.camX0};
   fit();RK.fit=fit;const tap=e=>{if(e.target.closest&&e.target.closest('button'))return;e.preventDefault();rkDrop()};
   $('#rkWrap').addEventListener('pointerdown',tap);$('#rkTray').addEventListener('pointerdown',tap);
-  RK.key=e=>{if(e.key==='Escape')rkClose();if(e.key===' '||e.key==='ArrowDown'){e.preventDefault();rkDrop()}};addEventListener('keydown',RK.key);
+  RK.key=e=>{if(e.key==='Escape'&&!document.body.classList.contains('rkon'))rkClose();if(e.key===' '||e.key==='ArrowDown'){e.preventDefault();rkDrop()}};addEventListener('keydown',RK.key);
   rkTray();rkHud();RK.raf=requestAnimationFrame(rkLoop)}
 function rkStart(){rkReset();Object.assign(RK,{phase:'play',run:true});
   RK.cur=rkPick();RK.next=rkPick();RK.dx=-1.6;RK.dy=rkTop().y+3.4;$('#rkStart').hidden=true;$('#rkOver').hidden=true;
@@ -4415,7 +4415,7 @@ applySet();arcRender();
   const unlock=()=>{try{if(wl)wl.release()}catch(e){}wl=null};
   new MutationObserver(()=>{if(!el.hidden){lock();if(!pushed){try{history.pushState({medveGame:1},'');pushed=true}catch(e){}}}
     else{unlock();if(pushed){pushed=false;try{if(history.state&&history.state.medveGame)history.back()}catch(e){}}}}).observe(el,{attributes:true,attributeFilter:['hidden']});
-  addEventListener('popstate',()=>{if(typeof TK!=='undefined'&&TK.ugSkip){TK.ugSkip=0;return}if(pushed&&!el.hidden&&typeof TK!=='undefined'&&TK.ultra){TK.ug=Math.max(0,(TK.ug||0)-1);try{history.pushState({medveGame:1,tkGuard:1},'');TK.ug++}catch(e){}if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}return}/* gyerekzár: a vissza gomb nem zárja be */if(pushed&&!el.hidden){pushed=false;const x=el.querySelector('.hx[id$="Close"]')||el.querySelector('.hx:last-of-type');if(x)x.click()}});
+  addEventListener('popstate',()=>{if(typeof TK!=='undefined'&&TK.ugSkip){TK.ugSkip=0;return}/* v4.69.0: ha játék közben a ranglista-lap van felül, a vissza gomb előbb azt zárja be (eddig a játék zárult be, a lap pedig a menü fölött maradt) */if(pushed&&!el.hidden&&document.body.classList.contains('rkon')){rankClose();try{history.pushState({medveGame:1},'')}catch(e){}return}if(pushed&&!el.hidden&&typeof TK!=='undefined'&&TK.ultra){TK.ug=Math.max(0,(TK.ug||0)-1);try{history.pushState({medveGame:1,tkGuard:1},'');TK.ug++}catch(e){}if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}return}/* gyerekzár: a vissza gomb nem zárja be */if(pushed&&!el.hidden){pushed=false;const x=el.querySelector('.hx[id$="Close"]')||el.querySelector('.hx:last-of-type');if(x)x.click()}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!el.hidden)lock()})})();
 /* ===== Offline mód: magától átvált, ha nincs net ===== */
 function netBadge(){const b=document.getElementById('netBadge');if(b)b.hidden=navigator.onLine}
