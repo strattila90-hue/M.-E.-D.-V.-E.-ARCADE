@@ -13,10 +13,12 @@
 
 # M.E.D.V.E. Arcade
 
-**Aktuális verzió: 4.69.0** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
+**Aktuális verzió: 4.69.1** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
 
 Telepíthető (PWA) játékgyűjtemény katonai témájú mini-játékokkal:
 M.E.D.V.E. H.A.R.C., Meat Grinder, Gidrán Terep, Gidrán Konvoj, Rába Rakodó, SERE Kitörés, Tüzér Kassza, Shot&Run, Tüzér Derby.
+
+**v4.69.1:** **Hibatűrés.** Ha a napi kihívás mentése (`medve-daily`) sérült vagy üres (`null`), a főmenü eddig üres képernyővel elakadt; most a napi kihívás tiszta lappal indul.
 
 **v4.69.0:** **Minden játék – automatizált hibakeresés (11 kör) és javítások.** Mind a 9 játékot (H.A.R.C., Meat Grinder, Terep, Konvoj, Rakodó, SERE, Kassza, Shot&Run, Derby) gépi „majomteszt” járta végig 11 körben: alap telefon, kis képernyő (iPhone SE), fekvő tájolás, gyenge telefon mód, offline, gyors ki-be kapcsolás, háttérbe tétel, átméretezés játék közben, 60 mp-es hosszú játék, billentyűzet (asztali gép) és tablet újranyitással. Figyelt: JS-hibák, `medve-errlog`, fagyott képkocka, bent ragadt ciklus (rAF-szivárgás), be nem zárható játék, CSP-sértés, hosszú feladatok. Javítva:
 - **Meat Grinder – az ikonok újra színesek.** Az `ico()` SVG-ikonok és a festékválasztó gombok `style=""` attribútummal kapták a színüket, amit a CSP (`style-src 'self'`) letiltott: játékonként 150+ konzolhiba, és minden ikon (érme, üzemanyag, páncél, fegyverek, zár…) egyszínű maradt. Mostantól `data-st` attribútum, a közös MutationObserver CSSOM-on alkalmazza.
