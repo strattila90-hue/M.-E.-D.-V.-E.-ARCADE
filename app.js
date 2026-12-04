@@ -50,7 +50,7 @@ const budDayN=t=>{const p=budParts(t);return Math.round(Date.UTC(p.y,p.m-1,p.d)/
 function budMonthEnd(){const t=srvNow(),p=budParts(t),off=Date.UTC(p.y,p.m-1,p.d,p.h,p.mi)-Math.floor(t/6e4)*6e4;return Date.UTC(p.y,p.m,1)-off}
 
 /* ===== M.E.D.V.E. Arcade – játékgyűjtemény becenév+jelszó fiókkal és élő közös ranglistával (Firebase). ===== */
-const APP_VER='4.69.0',APP_DATE='2026.12.03.';
+const APP_VER='4.69.1',APP_DATE='2026.12.04.';
 let MODE='local',DB=null,UID=null,USERDOC=null,FS=null,ROLE=null,REALROLE=null,VIEWAS=null;
 const S={users:{}};const arr=c=>Object.values(S[c]||{});const V={};const STATUS={ok:['','ok']};
 function render(){}function scheduleRender(){}function isTech(){return false}const gamesOn=()=>true;
@@ -526,7 +526,7 @@ const MEDAL_SVG=`<svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" a
 const DAILY_G=['harc','drone','terep','konvoj','rakodo','sere','kassza'],DAILY_N={harc:'M.E.D.V.E. H.A.R.C.',drone:'Meat Grinder',terep:'Gidrán Terep',konvoj:'Gidrán Konvoj',rakodo:'Rába Rakodó',sere:'SERE Kitörés',kassza:'Tüzér Kassza'};
 function dailyKey(){return budDay()}
 function dailyGame(){const n=budDayN()-1;return DAILY_G[[3,0,5,1,6,2,4][n%7]]}
-function dailyState(){let o={};try{o=JSON.parse(localStorage.getItem('medve-daily')||'{}')}catch(e){}return o}
+function dailyState(){let o={};try{o=JSON.parse(localStorage.getItem('medve-daily')||'{}')}catch(e){}return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}
 function dailyHTML(){const g=dailyGame(),o=dailyState(),done=o.d===dailyKey();return `<button type="button" class="dailyb${done?' done':''}" data-game="${g}"><span>${ic('cal')}NAPI KIHÍVÁS</span><b>${DAILY_N[g]}</b><i>${done?'✅ teljesítve':'játssz ma egy kört!'} · 🔥 ${o.streak||0} nap</i></button>`}
 function dailyMark(k){if(!CLK.ok||k!==dailyGame())return;const o=dailyState(),d=dailyKey();if(o.d===d)return;const yd=budDay(srvNow()-864e5);o.streak=o.d===yd?(o.streak||0)+1:1;o.d=d;try{localStorage.setItem('medve-daily',JSON.stringify(o))}catch(e){}setTimeout(()=>toast(`📅 Napi kihívás teljesítve! 🔥 ${o.streak} napos sorozat`),1200);document.querySelectorAll('.dailyb').forEach(b=>{b.classList.add('done');const i=b.querySelector('i');if(i)i.textContent=`✅ teljesítve · 🔥 ${o.streak} nap`})}
 // saját, képregényes ikonok (kitöltés: currentColor, vastag fekete kontúr) – emoji helyett
