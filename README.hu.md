@@ -13,10 +13,12 @@
 
 # M.E.D.V.E. Arcade
 
-**Aktuális verzió: 4.69.1** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
+**Aktuális verzió: 4.69.2** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
 
 Telepíthető (PWA) játékgyűjtemény katonai témájú mini-játékokkal:
 M.E.D.V.E. H.A.R.C., Meat Grinder, Gidrán Terep, Gidrán Konvoj, Rába Rakodó, SERE Kitörés, Tüzér Kassza, Shot&Run, Tüzér Derby.
+
+**v4.69.2:** **Shot&Run – megjelenés és hibajavítás.** A győzelem/vereség panelen kilógott a hosszú „Új játék ugyanezzel az ellenféllel” gomb (helyette egymás alatti, teljes szélességű gombok, a fő gomb neve „Visszavágó”); fekvő telefonon a panel két oszlopba rendeződik, nem vágódik le az alja. Álló telefonon a sérülés-chipek sora (LÁNC … KEZELŐK) most kifér, a KEZELŐK nem vágódik le. Filmes módban a felső sáv alcíme (pl. „60 × 155 mm gránát · töltőautomata”) nem csúszik rá a „koppints: tovább” feliratra. A menüben és az online menüben nem látszik a kamera (AUTO) gomb. Gépi teszt: gép elleni és kétszemélyes teljes meccsek véletlen irányzással és lőszerrel, álló, fekvő és iPhone SE méreten – JS-hiba és beragadás nélkül.
 
 **v4.69.1:** **Hibatűrés.** Ha a napi kihívás mentése (`medve-daily`) sérült vagy üres (`null`), a főmenü eddig üres képernyővel elakadt; most a napi kihívás tiszta lappal indul.
 

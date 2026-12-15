@@ -2183,3 +2183,21 @@ body.harcon:has(#harc .tkwrap) .toast{bottom:calc(env(safe-area-inset-bottom,0px
 #harc .mgpt small{font-size:10.5px;letter-spacing:.03em}#harc .mgpt b{font-size:11px;color:var(--mg-haz,#f2b21c)}
 #harc .mgpt.on{border-color:#f2b21c;box-shadow:0 0 0 1px #f2b21c,0 0 12px rgba(242,178,28,.35)}#harc .mgpt.lock{opacity:.78}
 #harc .mgpt .mgi{width:1.1em;height:1.1em}
+
+/* Shot&Run 4.69.2: eredménypanel, sérülés-chipek, menü */
+#harc.srm .srcam{display:none}
+#harc.sr .hover{box-sizing:border-box;width:min(360px,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));overflow-x:hidden}
+#harc.sr .hover .srobtns{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:4px}
+#harc.sr .hover .srobtns .zsbal{margin:0}
+#harc.sr .hover .srobtns .btn{width:100%;box-sizing:border-box;margin:0;white-space:normal;line-height:1.1;flex-wrap:wrap;text-align:center}
+#harc.sr .hover .srobtns .btn small{flex-basis:100%;font:700 11px/1.2 var(--f-body);text-transform:none;letter-spacing:0;opacity:.75}
+#harc.sr .hover .srobtns #srBack{font-size:16px;min-height:42px}
+@media (orientation:landscape) and (max-height:560px){
+ #harc.sr .hover{width:min(600px,calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));padding:10px 16px 12px}
+ #harc.sr .hover h3{font-size:28px;margin:0}#harc.sr .hover>p{margin:2px 0 4px;font-size:13px}
+ #harc.sr .hover .rkres{margin:4px 0;padding:2px 12px;display:grid;grid-template-columns:1fr 1fr auto;column-gap:14px}#harc.sr .hover .rkres>div{border-bottom:0;padding:3px 0}
+ #harc.sr .hover .srobtns{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+ #harc.sr .hover .srobtns .zsbal,#harc.sr .hover .srobtns .zsc{grid-column:1/-1}
+ #harc.sr .hover .srobtns .btn{min-height:44px}}
+/* sérülés-chipek: álló telefonon is elférjen mind a 9 (eddig a KEZELŐK levágódott) */
+@media (max-width:420px){.srdmg{gap:2px}.srdmg span{letter-spacing:0;padding:3px 3.5px;font-size:8px}}
