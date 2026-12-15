@@ -433,7 +433,7 @@ function srMsg(txt,dur){const m=$('#srMsg');if(!m)return;m.textContent=txt;m.hid
 
 /* ---------- játékmenet ---------- */
 function srBegin(mode,o){o=o||{};setTimeout(srCamUI,0);SR.bail=[];setTimeout(()=>{try{if(AC){srEngStartBuf();srRadioBuf();srTurretBuf();srLoaderHumBuf();for(let k=0;k<4;k++)srLoadBuf(k)}}catch(e){}},250);/* a hangminták előre elkészülnek, így az első kapcsoláskor sem akad */SR.cine=null;SR.cineQ=[];SR.cineF=0;SR.tutS=null;SR.tutE=null;clearTimeout(SR.allT);{const h=$('#harc');h&&h.classList.remove('srm')}SR.opts={mode,o};SR.paused=null;srPzShow(false);if(mode!=='net')srSaveDel();const seed=o.seed||(1+Math.random()*2147483000|0);
-  Object.assign(SR,{mode,lvl:o.lvl??1,me:o.me||0,seed,cont:0,drop:0,crates:[],camT:0,fx:[],smokes:[],flares:[],float:[],subs:[],last:[null,null],rep:[null,null],turn:0,round:1,phase:'prep',shot:null,pend:null,t:0,ai:{n:0,tx:0,q:[],wait:0},camFree:false,ovw:false,prepT:0,bgx:[],trc:[],bgT:.6,war:[],warT:2.5,nk:null,nkF:0,nkT:55+Math.random()*95,col:null,shake:0,flash:0,mv:0,pred:null,predK:''});
+  srKcRecStop(true);srKcCls(false);Object.assign(SR,{mode,lvl:o.lvl??1,me:o.me||0,seed,kc:null,kcS:null,ns:[0,0],cont:0,drop:0,crates:[],camT:0,fx:[],smokes:[],flares:[],float:[],subs:[],last:[null,null],rep:[null,null],turn:0,round:1,phase:'prep',shot:null,pend:null,t:0,ai:{n:0,tx:0,q:[],wait:0},camFree:false,ovw:false,prepT:0,bgx:[],trc:[],bgT:.6,war:[],warT:2.5,nk:null,nkF:0,nkT:55+Math.random()*95,col:null,shake:0,flash:0,mv:0,pred:null,predK:''});
   if(mode!=='net')SR.inbox=[];
   const [xa,xb]=srGen(seed),nm=o.names||(mode==='ai'?[srMyName(),'Gép · '+SR_AI[SR.lvl].n]:['1. löveg','2. löveg']);
   SR.v=[srNewVeh(0,xa,nm[0],false),srNewVeh(1,xb,nm[1],mode==='ai')];for(const v of SR.v){const R=srRest(v);v.y=R.y;v.a=R.a}SR.ai.tx=xa;
@@ -483,7 +483,7 @@ function srPlay(ev,local){const v=SR.v[ev.by];SR.turn=ev.by;const ff=!local&&SR.
   if(!local){if(Math.abs(v.x-ev.sx)>6)srMsg('⚠ '+v.name+' állást váltott!');v.x=ev.sx;if(ev.k==='shot'){v.elev=ev.elev;v.trav=ev.trav;v.sel=ev.am;if(ev.amo)v.ammo={...ev.amo};else if(v.ammo[ev.am]>0)v.ammo[ev.am]--}else if(ev.amo)v.ammo={...ev.amo}}
   SR.camFree=false;SR.ovw=false;SR.pred=null;
   if(ev.k==='skip'){srMsg(ev.to?'⏱ '+v.name+': lejárt az idő – a kör kimarad!':'⚙ '+v.name+': töltési hiba – a lövés kimarad!');srFloat(v,ev.to?'lejárt az idő':'töltési hiba','#ffd24a');srSwSnd(false);SR.phase='wait';SR.t=1.6;SR.wind=ev.wind;SR.turn=1-ev.by;if(SR.turn===0)SR.round++;srUI();return}
-  if(!local)srAmmoNote(v,ev.am);SR.shot={ev,t:0,wh:false,n:ev.pts.length/2,ts:1,ff};SR.phase='fly';v.rec=1;v.x=srClamp(v.x-v.face*1.6,60,SR_W-60);v.av-=v.face*(1.1+Math.sin(v.elev/SR_MIL)*.9);srSndFire(v.face,ev.am);SR.shake=Math.max(SR.shake,.35);srCineFire(v,ev);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  if(!local)srAmmoNote(v,ev.am);SR.ns=SR.ns||[0,0];SR.ns[ev.by]++;SR.shot={ev,t:0,wh:false,n:ev.pts.length/2,ts:1,ff};SR.phase='fly';v.rec=1;v.x=srClamp(v.x-v.face*1.6,60,SR_W-60);v.av-=v.face*(1.1+Math.sin(v.elev/SR_MIL)*.9);srSndFire(v.face,ev.am);SR.shake=Math.max(SR.shake,.35);srCineFire(v,ev);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
   const m=srMuzzle(v,v.elev),th=v.elev/SR_MIL,dx=Math.cos(th)*v.face,dy=-Math.sin(th);
   // torkolattűz és nagy, gomolygó lőporfüst: előre kilőtt füstcsóva, a csőszájfékből oldalra kicsapó gyűrű, a lökéshullám felverte por, majd lassan szétterülő felhő
   const R=Math.random,chg=srChg(v.elev),K=ev.am==='smk'||ev.am==='ill'?.8:1;
@@ -520,7 +520,7 @@ function srApply(ev){const sh=SR.v[ev.by],tg=SR.v[1-ev.by],E=ev.end;
     if(h.dmg>=6){const dl=(E.x-v.x)*v.face/SR_VS,dr=E.type==='hit'||ev.subs;(v.dec=v.dec||[]).push({lx:srClamp(dr?dl:dl*.4,-96,84)+(Math.random()-.5)*14,ly:ev.subs?-58+Math.random()*8:dr?-34+Math.random()*24:-8+Math.random()*14,r:3+Math.min(7,h.dmg/7),t:7});if(v.dec.length>12)v.dec.shift()}
     srFloat(v,'−'+h.dmg,'#ff5a4a');for(const p of h.parts)srFloat(v,'⚠ '+SR_PN[p]+(p==='crew'?' megsebesült':v.d[p]>=2?' megsemmisült':' sérült'),'#ffd24a');
     if(h.cook)srFloat(v,'💥 LŐSZERBEROBBANÁS','#fff');
-    if(v.hp<=0&&!v.dead)srKill(v)}
+    if(v.hp<=0&&!v.dead){if(v===tg&&ev.pts&&ev.pts.length>4)SR.kc={ev,vi:v.i,n:(SR.ns&&SR.ns[ev.by])||1};srKill(v)}}
   let rep;if(E.type==='out')rep='a lövedék elhagyta a harcmezőt';else if(direct&&E.brl)rep='🎯 TALÁLAT A LÖVEGCSÖVÖN!';else if(direct)rep='🎯 TALÁLAT A CÉLON!';
   else if(ev.smoke)rep='ködgránát célban';else if(ev.flare)rep='világítótest a cél fölött';
   else{const dr=(E.x-tg.x)*sh.face,dl=E.lat-SR.zOff;rep=`${srM(Math.abs(dr))} m ${dr>0?'HOSSZÚ':'RÖVID'} · ${srM(Math.abs(dl))} m ${dl>0?'JOBBRA':'BALRA'}`}
@@ -537,15 +537,15 @@ function srEnd(){if(SR.mode!=='net')srSaveDel();SR.paused=null;srPzShow(false);S
   else h=`<h3>💀 MEGHALTÁL</h3><p>${SR.noAmmo?'Elfogyott a lőszer, és a te löveged sérült jobban.':'A PzH 2000-ed kiégett. Egy életed volt.'}</p>`;
   SR.noAmmo=false;const used=v=>60-srAmmoN(v);
   o.innerHTML=h+`<div class="rkres"><div><span>${esc(a.name)}<small>${used(a)} lövés</small></span><b class="${a.dead?'neg':''}">${a.dead?'megsemmisült':Math.round(a.hp)+'%'}</b></div><div><span>${esc(b.name)}<small>${used(b)} lövés</small></span><b class="${b.dead?'neg':''}">${b.dead?'megsemmisült':Math.round(b.hp)+'%'}</b></div><div><span>Körök</span><b class="dim">${SR.round}</b></div></div>
-   <div class="srobtns">${zsDeathHTML('srCont',srCanCont())}<button class="btn pri" id="srAgain">🔁 Visszavágó<small>új játék ugyanezzel az ellenféllel</small></button><button class="btn line" id="srBack">Ellenfélválasztás</button></div>`;
+   <div class="srobtns">${SR.kc?`<div class="srkcrow"><button type="button" class="btn line" id="srKcB">▶ Visszajátszás</button><button type="button" class="btn line" id="srKcSh">${srKcShLbl()}</button></div>`:''}${zsDeathHTML('srCont',srCanCont())}<button class="btn pri" id="srAgain">🔁 Visszavágó<small>új játék ugyanezzel az ellenféllel</small></button><button class="btn line" id="srBack">Ellenfélválasztás</button></div>`;
   o.hidden=false;$('#srPanel').classList.add('off');
   $('#srAgain').onclick=()=>{if(SR.mode==='net'){if(!SR.net){toast('Az ellenfél kilépett.');return}const seed=1+Math.random()*2147483000|0;srNetSend({k:'re',seed});srBegin('net',{...SR.opts.o,seed})}else srBegin(SR.opts.mode,{...SR.opts.o,seed:0})};
-  $('#srBack').onclick=()=>{srNetLeave();srMenu()};const cb=$('#srCont');if(cb)cb.onclick=srCont}
+  $('#srBack').onclick=()=>{srNetLeave();srMenu()};const cb=$('#srCont');if(cb)cb.onclick=srCont;const kb=$('#srKcB');if(kb)kb.onclick=()=>{ac();srKcStart()};const ks=$('#srKcSh');if(ks)ks.onclick=srKcShare}
 // folytatás zsetonért – csak gép ellen, ha a te lövegedet lőtték ki (nem lőszerhiány miatt), meccsenként egyszer:
 // a javítóbrigád helyrehozza (45%, minden sérülés javítva, a tűz eloltva), és te jössz
 const srCanCont=()=>SR.mode==='ai'&&!SR.cont&&SR.v&&SR.v[SR.me]&&SR.v[SR.me].dead&&!SR.v[1-SR.me].dead;
 function srCont(){if(!srCanCont())return;if(!zsPay(zsContCost()))return;SR.cont=1;const v=SR.v[SR.me];
-  Object.assign(v,{dead:false,burn:0,cook:0,hp:45,hpD:45,hpG:45,hpGT:.6,hitF:.6,crew:Math.max(3,v.crew||0)});for(const k in v.d)v.d[k]=0;SR.bail=[];SR.cine=null;SR.cineQ=[];
+  Object.assign(v,{dead:false,burn:0,cook:0,hp:45,hpD:45,hpG:45,hpGT:.6,hitF:.6,crew:Math.max(3,v.crew||0)});for(const k in v.d)v.d[k]=0;SR.bail=[];SR.cine=null;SR.cineQ=[];SR.kc=null;
   $('#srOver').hidden=true;$('#srPanel').classList.remove('off');SR.run=true;SR.turn=SR.me;SR.phase='wait';SR.t=1.2;srFloat(v,'🪙 javítva – 45%','#ffe08a');srUI();toast('🪙 Folytatás – a javítóbrigád helyrehozta a lövegedet (45%)')}
 function srMove(v,dir,dt){const o=SR.v[1-v.i];if(!(v.sys.eng&&v.d.eng<2)){if(!v.ai&&!SR.mvW){SR.mvW=1;toast(v.d.eng>=2?'A motor megsemmisült – nem tudsz mozogni.':'Előbb indítsd be a MOTORT!')}return false}
   if(v.d.trk>=2){if(!v.ai&&!SR.mvW){SR.mvW=1;toast('Leszakadt a lánctalp – a löveg mozgásképtelen.')}return false}
@@ -557,7 +557,7 @@ function srMove(v,dir,dt){const o=SR.v[1-v.i];if(!(v.sys.eng&&v.d.eng<2)){if(!v.
   if(Math.random()<dt*20)SR.fx.push({k:'g',x:v.x-dir*(30+Math.random()*14),vx:-dir*(16+Math.random()*26),r0:3,r1:11+Math.random()*8,h:1+Math.random()*4,t:1.3,t0:1.3});
   if(Math.random()<dt*7)SR.fx.push({k:'p',x:v.x-dir*40,y:srGy(v.x-dir*40)-1,vx:-dir*(30+Math.random()*50),vy:-40-Math.random()*50,g:420,t:.6,t0:.6,c:'84,64,38',sz:1.4});
   return true}
-function srUpdate(dt,now){const P=SR.phase;
+function srUpdate(dt,now){const P=SR.phase;if(P==='kc'){srKcTick(dt);return}
   for(const v of SR.v){const R=srRest(v);
     {const hT=v.dead?0:v.hp;if(v.hpD==null)v.hpD=v.hpG=hT;v.hpD+=(hT-v.hpD)*Math.min(1,dt*7);if(Math.abs(hT-v.hpD)<.05)v.hpD=hT;
       if(v.hpG<v.hpD)v.hpG=v.hpD;else if((v.hpGT=(v.hpGT||0)-dt)<=0)v.hpG=Math.max(v.hpD,v.hpG-dt*38);v.hitF=Math.max(0,(v.hitF||0)-dt)}
@@ -601,7 +601,7 @@ function srUpdate(dt,now){const P=SR.phase;
     if(S.t>=T){srImpact(ev);SR.phase='boom';SR.t=(ev.delay||0)+2.3-Math.min(1,S.ff||0);S.ff=0}}
   else if(P==='boom'){if((SR.t-=dt)<=0)srAfterShot(SR.shot.ev)}
   else if(P==='wait'){if((SR.t-=dt)<=0)srTurnStart()}
-  else if(P==='dying'){if((SR.t-=dt)<=0)srEnd()}
+  else if(P==='dying'){if((SR.t-=dt)<=0){if(SR.kc&&!SR.kc.done)srKcStart();else srEnd()}}
   else if(P==='drop')srDropTick(dt);
   srEngRev(moving?1:0);SR.mvNow=moving?SR.v[SR.turn]:null;if(!SR.mv)SR.mvW=0;
   // kamera
@@ -633,6 +633,72 @@ function srUpdate(dt,now){const P=SR.phase;
 // a megadott világpontokat a kép közepére keretezi: [cam.x, cam.y, zoom] (a nézet a képernyő 62%-ánál horgonyzott)
 function srFrame(pts,zmax){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const [x,y] of pts){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
   const W=SR.W,H=SR.H,z=srClamp(Math.min(zmax,W*.7/Math.max(60,x1-x0),H*.46/Math.max(40,y1-y0)),SR.zb*.35,zmax);return [(x0+x1)/2,(y0+y1)/2+H*.14/z,z]}
+
+/* ---------- killcam: a győztes lövés visszajátszása ----------
+   A meccs végén (és az eredménypanelről újra) lejátssza a döntő lövést: gyorsítva repül, a becsapódás előtt lelassul,
+   a találatnál kimerevít és felirattal ünnepel. Közben a vásznat hanggal együtt videóra veszi (ahol a böngésző tudja),
+   egy képkockát pedig képként is eltesz – a „Megosztás” gomb ezt küldi el. */
+function srKcStart(){const K0=SR.kc;if(!K0||!SR.v)return srEnd();const ev=K0.ev,n=ev.pts.length/2,T=(n-1)*ev.dt;
+  if(!(n>2&&T>0)){K0.done=1;return srEnd()}
+  srKcRecStop(true);SR.cine=null;SR.cineQ=[];SR.fx=[];SR.float=[];SR.subs=[];SR.pend=null;SR.camFree=false;SR.paused=null;srPzShow(false);srMsg('');
+  const sh=SR.v[ev.by],am=SR_AM[ev.am]||{n:''},E=ev.end,km=Math.abs(E.x-ev.pts[0])*SR_M/1000,
+    cap=E.brl?'CSŐTALÁLAT!':ev.subs?'SMART-TALÁLAT!':E.type==='hit'?'TELITALÁLAT!':'KILŐVE!';
+  SR.kcS={ev,vi:K0.vi,n,T,t:0,ts:1,fs:1,hit:false,hold:0,sp:Math.max(1,(T-.9)/3.2),cap,
+    info:`${sh.name} · ${am.n} · ${km.toFixed(1).replace('.',',')} km`+(K0.n>1?` · ${K0.n}. lövés`:''),badge:K0.n===1?'1. LÖVÉSRE!':''};
+  SR.phase='kc';srKcCls(true);const o=$('#srOver');if(o)o.hidden=true;$('#srPanel').classList.add('off');
+  const mx=ev.pts[0],my=ev.pts[1];SR.cam.x=mx;SR.cam.y=my-10;SR.cam.z=SR.zb*1.7;
+  SR.fx.push({k:'fl',x:mx,y:my,R:46,t:.14,t0:.14},{k:'lt',x:mx,y:my,R:200,t:.4,t0:.4});
+  for(let i=0;i<srN(16);i++)SR.fx.push({k:'s',x:mx,y:my,vx:sh.face*(40+Math.random()*120),vy:-10-Math.random()*30,r0:6,r1:24+Math.random()*30,t:2+Math.random()*2,t0:4,c:'150,142,128',al:.5,drag:1.7,w:1});
+  srSndFire(sh.face,ev.am);srKcRecStart()}
+function srKcTick(dt){const K=SR.kcS;if(!K)return;const cam=SR.cam,H=SR.H;
+  if(!K.hit){const left=K.T-K.t;K.ts=left>.4?K.sp:.28;K.fs=left>.4?1:.3;K.t=Math.min(K.T,K.t+dt*K.ts);
+    // közelről követi a gránátot, a végén a célra vált – a lövedék „berepül” a képbe, és lassítva csapódik be
+    const p=srShotPos(K,K.t),E=K.ev.end,tg=SR.v[K.vi],f0=[p.x,p.y+H*.04/SR.zb,SR.zb*1.7];let F=f0;
+    if(left<.8){const G=srFrame([[E.x,E.y],[tg.x-55,tg.y-60],[tg.x+55,tg.y+22]],SR.zb*2.1),u=srClamp((.8-left)/.45,0,1),e=u*u*(3-2*u);F=f0.map((a,i)=>a+(G[i]-a)*e)}
+    const k=Math.min(1,dt*(left<.8?7:Math.max(6,K.ts*5)));cam.x+=(F[0]-cam.x)*k;cam.y+=(F[1]-cam.y)*k;cam.z+=(F[2]-cam.z)*Math.min(1,dt*(left<.8?5:4));
+    if(K.t>=K.T)srKcHit(K)}
+  else{K.hold-=dt;K.fs=K.hold>2.2?.18:.5;const tg=SR.v[K.vi],F=srFrame([[tg.x-150,tg.y-150],[tg.x+150,tg.y+30]],SR.zb*1.35),k=Math.min(1,dt*1.4);
+    cam.x+=(F[0]-cam.x)*k;cam.y+=(F[1]-cam.y)*k;cam.z+=(F[2]-cam.z)*k;
+    if(!K.snap&&K.hold<2.6){K.snap=1;srKcSnap()}
+    if(K.hold<=0)srKcEnd()}}
+function srKcHit(K){K.hit=true;K.hold=3.6;const ev=K.ev,E=ev.end,tg=SR.v[K.vi];
+  if(ev.subs){SR.fx.push({k:'efp',x:tg.x+40,y:tg.y-190,x2:tg.x,y2:tg.y-28,t:.5,t0:.5});srSndEfp()}else if(Math.abs(E.x-tg.x)>60)srBoomHE(E.x,E.y,1,0);
+  srBoomHE(tg.x,tg.y,1.25,0);srSparks(tg.x,tg.y-18,60);srShards(tg.x,tg.y-18,46,560,true);srSndImpact(1.6);sndMega();
+  SR.shake=.8;SR.flash=.45;try{navigator.vibrate&&navigator.vibrate([90,50,200])}catch(e){}}
+function srKcCls(on){const h=SR.cv&&SR.cv.closest('#harc');if(h)h.classList.toggle('srkc',!!on)}
+function srKcSkip(){const K=SR.kcS;if(!K)return;if(!K.hit){K.t=K.T;srKcHit(K);K.hold=1.6}else K.hold=Math.min(K.hold,0)}
+function srKcEnd(){srKcRecStop(false);SR.kcS=null;srKcCls(false);if(SR.kc)SR.kc.done=1;SR.shake=0;SR.flash=0;srEnd()}
+function srKcDraw(c,W,H,t){const K=SR.kcS,bh=Math.round(Math.min(H*.1,56));c.save();c.setTransform(SR.dpr,0,0,SR.dpr,0,0);c.globalAlpha=1;
+  c.fillStyle='#000';c.fillRect(0,0,W,bh);c.fillRect(0,H-bh,W,bh);c.textBaseline='middle';
+  const fs=Math.max(13,Math.min(22,bh*.42))|0;c.textAlign='left';c.font=`400 ${fs}px ${SR_CFONT}`;
+  if(Math.sin(t*6)>-.3){c.fillStyle='#ff3b30';c.beginPath();c.arc(16,bh/2,5,0,7);c.fill()}c.fillStyle='#f3ecd4';c.fillText('VISSZAJÁTSZÁS',28,bh/2);
+  const sl=K.hit?(K.fs<.3?'◉ × 0,2':'◉ × 0,5'):K.ts<1?'◉ × 0,2':K.ts>1.05?'▶▶ × '+K.ts.toFixed(1).replace('.',','):'';
+  if(sl){c.textAlign='right';c.font='800 11px ui-monospace,monospace';c.fillStyle='rgba(255,210,58,.9)';c.fillText(sl,W-12,bh/2)}
+  c.textAlign='left';c.font='700 9px system-ui';c.fillStyle='rgba(255,255,255,.4)';c.fillText('koppints: tovább',10,H-bh/2);
+  c.textAlign='right';c.font=`400 ${Math.max(12,Math.min(17,bh*.32))|0}px ${SR_CFONT}`;c.fillStyle='#ffd23a';c.fillText('M.E.D.V.E. ARCADE · SHOT&RUN',W-10,H-bh/2);
+  if(K.hit){const el=3.6-K.hold,a=srClamp(el*3,0,1),sc=1+.4*Math.max(0,1-el*4),big=Math.min(W*.12,56)*sc,cy=bh+Math.min(H*.17,110);c.globalAlpha=a;c.textAlign='center';c.lineJoin='round';
+    c.font=`400 ${big|0}px ${SR_CFONT}`;c.lineWidth=Math.max(4,big*.16);c.strokeStyle='#111';c.strokeText(K.cap,W/2,cy,W-16);c.fillStyle='#ffd23a';c.fillText(K.cap,W/2,cy,W-16);
+    const iy=cy+big*.72;c.font=`800 ${Math.max(11,Math.min(15,W*.035))|0}px system-ui`;c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.85)';c.strokeText(K.info,W/2,iy,W-20);c.fillStyle='#f3ecd4';c.fillText(K.info,W/2,iy,W-20);
+    if(K.badge&&el>.35){const bs=1+.5*Math.max(0,1-(el-.35)*5),bf=Math.min(W*.07,30)*bs;c.save();c.translate(W/2,iy+bf*1.4);c.rotate(-.06);c.font=`400 ${bf|0}px ${SR_CFONT}`;
+      const tw=c.measureText(K.badge).width;c.fillStyle='#111';c.fillRect(-tw/2-12+4,-bf*.62+4,tw+24,bf*1.24);c.fillStyle='#ff3b30';c.fillRect(-tw/2-12,-bf*.62,tw+24,bf*1.24);c.fillStyle='#fff';c.fillText(K.badge,0,bf*.04);c.restore()}}
+  c.restore()}
+// felvétel: a vászon képe + a játék hangja (MASTER) egy videóba; ha a böngésző nem tudja, marad a kép
+function srKcRecStart(){const K=SR.kcS;if(!K||!SR.kc||SR.kc.vid||!SR.cv||!SR.cv.captureStream||typeof MediaRecorder==='undefined')return;
+  let st=null,ad=null;try{st=SR.cv.captureStream(30);
+    if(AC&&MASTER&&AC.createMediaStreamDestination){ad=AC.createMediaStreamDestination();MASTER.connect(ad);for(const tr of ad.stream.getAudioTracks())st.addTrack(tr)}
+    const ty=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>{try{return MediaRecorder.isTypeSupported(x)}catch(e){return false}});
+    if(!ty)throw 0;const R=new MediaRecorder(st,{mimeType:ty,videoBitsPerSecond:5e6}),ch=[],kc=SR.kc;R.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+    R.onstop=()=>{try{ad&&MASTER.disconnect(ad)}catch(e){}try{st.getTracks().forEach(t=>t.stop())}catch(e){}if(!R.cancel&&ch.length&&SR.kc===kc){kc.vid=new Blob(ch,{type:ty.split(';')[0]});srKcShUpd()}};
+    R.start(500);K.rec=R}catch(e){try{ad&&MASTER.disconnect(ad)}catch(x){}try{st&&st.getTracks().forEach(t=>t.stop())}catch(x){}}}
+function srKcRecStop(cancel){const K=SR.kcS,R=K&&K.rec;if(!R)return;K.rec=null;R.cancel=!!cancel;try{if(R.state!=='inactive')R.stop()}catch(e){}}
+function srKcSnap(){const kc=SR.kc;if(!kc||kc.img||!SR.cv)return;try{SR.cv.toBlob(b=>{if(b&&SR.kc===kc){kc.img=b;srKcShUpd()}},'image/jpeg',.9)}catch(e){}}
+const srKcShLbl=()=>{const k=SR.kc;return k&&k.vid?'📤 Videó megosztása':k&&k.img?'📤 Kép megosztása':'📤 Megosztás'};
+function srKcShUpd(){const b=$('#srKcSh');if(b)b.textContent=srKcShLbl()}
+async function srKcShare(){const K=SR.kc;if(!K)return;ac();if(!K.vid&&!K.img){toast('A felvétel még készül – egy pillanat…');return}
+  const txt='Nézd ezt a találatot a Shot&Run tüzérpárbajban! '+location.origin+location.pathname,mk=b=>new File([b],'shotrun-talalat.'+(b.type.includes('mp4')?'mp4':b.type.includes('webm')?'webm':'jpg'),{type:b.type});
+  for(const b of [K.vid,K.img]){if(!b)continue;const f=mk(b);try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Shot&Run',text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}}
+  // nincs fájlmegosztás (pl. asztali böngésző): letöltés
+  const b=K.vid||K.img,f=mk(b),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Elmentve: '+f.name)}
 
 /* ---------- rajzolás ---------- */
 // PzH 2000 HU: a magyar álcafestésű (zöld – sötét kékesszürke – homok) modellképek
@@ -828,6 +894,8 @@ function srDrawShell(c,p,id){const am=SR_AM[id];c.save();c.translate(p.x,p.y);c.
 function srDrawArc(c,L,col,al){const p=L.pts,n=p.length/2;c.strokeStyle=col;c.globalAlpha=al;c.lineWidth=1.4;c.setLineDash([5,5]);c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<n;i+=2)c.lineTo(p[i*2],p[i*2+1]);c.lineTo(p[n*2-2],p[n*2-1]);c.stroke();c.setLineDash([]);
   const ai=Math.min(n-1,L.apex),ax=p[ai*2],ay=p[ai*2+1];c.fillStyle=col;c.font='700 9px system-ui';c.textAlign='center';c.fillText('▲ '+srM(Math.max(0,L.base-ay))+' m',ax,ay-6);c.globalAlpha=1}
 function srDraw(now,dt){const c=SR.c,W=SR.W,H=SR.H,cam=SR.cam,z=cam.z,t=now/1000;
+  // killcam: a becsapódás előtt a kilőtt löveg még épnek látszik
+  const K=SR.kcS,kv=K&&!K.hit?SR.v[K.vi]:null,kd=kv&&[kv.dead,kv.burn,kv.cook];if(kv){kv.dead=false;kv.burn=0;kv.cook=0}
   c.setTransform(SR.dpr,0,0,SR.dpr,0,0);
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   const hz=srClamp(H*.6+(600-cam.y)*z*.3,H*.12,H*1.3);
@@ -864,11 +932,11 @@ function srDraw(now,dt){const c=SR.c,W=SR.W,H=SR.H,cam=SR.cam,z=cam.z,t=now/1000
       const bl=(dx,dy,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(tr.x+dx*s,gy+dy*s,r*s,0,7);c.fill()};bl(2,-33,15,'#2f4a1c');bl(-8,-36,11,'#3d5c22');bl(8,-38,10,'#3d5c22');bl(0,-40,13,'#4f7028');bl(-5,-44,8,'#64883a');bl(4,-46,5.5,'#7da048')}
     else{c.fillStyle='#1a1410';c.fillRect(tr.x-2*s,gy-11*s,4*s,11*s);c.beginPath();c.moveTo(tr.x-2*s,gy-11*s);c.lineTo(tr.x+1*s,gy-19*s);c.lineTo(tr.x+2*s,gy-11*s);c.fill()}}
   for(let m=Math.ceil(x0/100)*100;m<x1;m+=100){const gy=srGy(m);c.fillStyle='#ddd';c.fillRect(m-1,gy-18,2,18);c.fillStyle='#B0121E';c.fillRect(m-1,gy-18,2,4);c.fillStyle='rgba(255,255,255,.85)';c.font='bold 8px sans-serif';c.textAlign='center';c.fillText(m/100+' km',m,gy-21)}
-  for(let i=0;i<2;i++)if(SR.last[i]&&!(SR.phase==='fly'&&SR.shot.ev.by===i))srDrawArc(c,SR.last[i],i===srCtl().i?'#9dff9d':'#ff9a8a',.4);
+  for(let i=0;i<2;i++)if(SR.last[i]&&!K&&!(SR.phase==='fly'&&SR.shot.ev.by===i))srDrawArc(c,SR.last[i],i===srCtl().i?'#9dff9d':'#ff9a8a',.4);
   // tűzvezető előrejelzés (világítógránát után)
   if(SR.pred){const p=SR.pred.pts,n=p.length/2;c.strokeStyle='rgba(255,240,170,.75)';c.lineWidth=1.3;c.setLineDash([2,6]);c.beginPath();c.moveTo(p[0],p[1]);for(let i=3;i<n;i+=3)c.lineTo(p[i*2],p[i*2+1]);c.stroke();c.setLineDash([]);const e=SR.pred.end;c.strokeStyle='#ffe98a';c.lineWidth=2;c.beginPath();c.moveTo(e.x-7,e.y-7);c.lineTo(e.x+7,e.y+7);c.moveTo(e.x+7,e.y-7);c.lineTo(e.x-7,e.y+7);c.stroke()}
   if(SR.phase==='prep')for(const v of SR.v)srDrawCrew(c,v,now);
-  for(const v of SR.v)srDrawVeh(c,v);srDrawCrates(c,t);srBailTick(c,dt,t);
+  for(const v of SR.v)srDrawVeh(c,v);srDrawCrates(c,t);if(!K)srBailTick(c,dt,t);
   for(const v of SR.v)if(v.dead||v.burn>0){const fl=.75+.25*Math.sin(t*19+v.i*3),R=(v.dead?120:70)*fl;c.globalCompositeOperation='lighter';const g=c.createRadialGradient(v.x,v.y-18,0,v.x,v.y-18,R);g.addColorStop(0,'rgba(255,150,50,.38)');g.addColorStop(1,'rgba(255,90,20,0)');c.fillStyle=g;c.fillRect(v.x-R,v.y-18-R,R*2,R*2);c.globalCompositeOperation='source-over'}
   if(SR.phase==='aim'){const v=SR.v[SR.turn],b=Math.sin(t*6)*2;c.fillStyle='#ffd24a';c.beginPath();c.moveTo(v.x-6,v.y-66+b);c.lineTo(v.x+6,v.y-66+b);c.lineTo(v.x,v.y-57+b);c.fill()}
   // résztöltetek (SMArt)
@@ -876,7 +944,7 @@ function srDraw(now,dt){const c=SR.c,W=SR.W,H=SR.H,cam=SR.cam,z=cam.z,t=now/1000
   // lézeres célmegjelölés (Copperhead): villogó fénypont a célon a röppálya végén
   if(SR.phase==='fly'&&SR.shot.ev.lz){const S=SR.shot,T=(S.n-1)*S.ev.dt,tg=SR.v[1-S.ev.by];if(T-S.t<2.4&&!tg.dead&&Math.sin(t*28)>-.3){c.globalCompositeOperation='lighter';const g=c.createRadialGradient(tg.x,tg.y-24,0,tg.x,tg.y-24,14);g.addColorStop(0,'rgba(255,60,40,.95)');g.addColorStop(1,'rgba(255,0,0,0)');c.fillStyle=g;c.fillRect(tg.x-14,tg.y-38,28,28);c.globalCompositeOperation='source-over'}}
   // lövedék és röppálya
-  if(SR.phase==='fly'){const S=SR.shot,p=srShotPos(S,S.t),P=S.ev.pts,n=p.i+1;
+  if(SR.phase==='fly'||K&&!K.hit){const S=K||SR.shot,p=srShotPos(S,S.t),P=S.ev.pts,n=p.i+1;
     c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1.2;c.beginPath();c.moveTo(P[0],P[1]);for(let i=1;i<=n;i++)c.lineTo(P[i*2],P[i*2+1]);c.lineTo(p.x,p.y);c.stroke();
     const k0=Math.max(0,n-26);for(let i=k0;i<n;i++){const a=(i-k0)/26;c.strokeStyle=`rgba(255,${190+a*50|0},${110+a*90|0},${a*.85})`;c.lineWidth=1+a*2.6;c.beginPath();c.moveTo(P[i*2],P[i*2+1]);c.lineTo(P[i*2+2],P[i*2+3]);c.stroke()}
     srDrawShell(c,p,S.ev.am)}
@@ -889,11 +957,12 @@ function srDraw(now,dt){const c=SR.c,W=SR.W,H=SR.H,cam=SR.cam,z=cam.z,t=now/1000
   SR.float=SR.float.filter(f=>{f.t-=dt;f.y-=9*dt;c.globalAlpha=Math.min(1,f.t);c.font='900 11px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText(f.txt,f.x,f.y);c.fillStyle=f.col;c.fillText(f.txt,f.x,f.y);c.globalAlpha=1;return f.t>0});
   c.restore();
   // a lövegek fölötti életerő-sáv képernyő-térben: állandó méret, nem rázkódik a kamerával, a kép szélén belül marad
-  for(const v of SR.v)if(!v.dead){const w=60,h=7,rx=(v.x-cam.x)*z+W/2;if(rx<-20||rx>W+20){v.hbx=null;continue}const sx=srClamp(rx,w/2+4,W-w/2-4),sy=srClamp((v.y-74-cam.y)*z+H*.62-h,58,H-16);v.hbx=v.hbx==null?sx:v.hbx+(sx-v.hbx)*.5;v.hby=v.hby==null?sy:v.hby+(sy-v.hby)*.5;srHpBar(c,Math.round(v.hbx-w/2),Math.round(v.hby),w,h,v,t,false,false)}
+  for(const v of SR.v)if(!v.dead&&!K){const w=60,h=7,rx=(v.x-cam.x)*z+W/2;if(rx<-20||rx>W+20){v.hbx=null;continue}const sx=srClamp(rx,w/2+4,W-w/2-4),sy=srClamp((v.y-74-cam.y)*z+H*.62-h,58,H-16);v.hbx=v.hbx==null?sx:v.hbx+(sx-v.hbx)*.5;v.hby=v.hby==null?sy:v.hby+(sy-v.hby)*.5;srHpBar(c,Math.round(v.hbx-w/2),Math.round(v.hby),w,h,v,t,false,false)}
   if(!LOWFX){if(!SR.vg||SR.vgK!==W+'x'+H){SR.vgK=W+'x'+H;const g=c.createRadialGradient(W/2,H*.5,Math.min(W,H)*.45,W/2,H*.5,Math.max(W,H)*.78);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.42)');SR.vg=g}c.fillStyle=SR.vg;c.fillRect(0,0,W,H)}
   if(SR.flash>0){SR.flash-=dt;c.fillStyle=`rgba(255,200,130,${Math.max(0,SR.flash)*.8})`;c.fillRect(0,0,W,H)}
   if(SR.nkF>0){c.fillStyle=`rgba(255,250,236,${SR.nkF*.6})`;c.fillRect(0,0,W,H)}
-  srHud(c,W,H,t);srCineDraw(c,W,H,t)}
+  if(kv)[kv.dead,kv.burn,kv.cook]=kd;
+  if(K)srKcDraw(c,W,H,t);else{srHud(c,W,H,t);srCineDraw(c,W,H,t)}}
 function srRR(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)}
 // életerő-sáv: színátmenetes (zöld→sárga→piros), 10%-os osztásokkal; a friss sebzés fehéren villan, majd pirosan „lefolyik”; alacsony életerőnél pirosan lüktet
 function srHpBar(c,x,y,w,h,v,t,rtl,big){const p=srClamp((v.hpD??v.hp)/100,0,1),g=srClamp((v.hpG??v.hp)/100,0,1),hf=v.hitF||0,low=!v.dead&&v.hp<=30,hue=Math.round(p*120),r=Math.min(h/2,5),fresh=(v.hpGT||0)>0;
@@ -1022,7 +1091,7 @@ function srLoop(now){const cv=SR.cv;if(!cv||!cv.isConnected)return;const raw=(no
   if(SR.v&&SR.paused){if(SR.tlEnd)SR.tlEnd=Date.now()+SR.paused.left;if(now-(SR.pzDT||0)>80){SR.pzDT=now;srDraw(now,0);srHudDom()}}
   else if(SR.v){dt*=srCineTick(dt);srUpdate(dt,now);
     const ctl=srCtl();if(SR.phase==='aim'&&srMyTurn()&&SR.flares.some(f=>f.by===ctl.i)){const key=[ctl.x|0,ctl.elev,ctl.trav,ctl.sel].join();if(key!==SR.predK){SR.predK=key;SR.pred=srSim(ctl,SR.v[1-ctl.i],ctl.elev,ctl.trav,SR_AM[ctl.sel],false)}}else if(SR.phase==='aim')SR.pred=null;
-    srDraw(now,dt);srHudDom()}
+    srDraw(now,SR.kcS?dt*SR.kcS.fs:dt);srHudDom()}
   else if(SR.bgK!==SR.W+'x'+SR.H+'@'+SR.dpr){SR.bgK=SR.W+'x'+SR.H+'@'+SR.dpr;const c=SR.c;c.setTransform(SR.dpr,0,0,SR.dpr,0,0);const sky=c.createLinearGradient(0,0,0,SR.H);sky.addColorStop(0,'#241826');sky.addColorStop(.55,'#8e4a2c');sky.addColorStop(1,'#4a2418');c.fillStyle=sky;c.fillRect(0,0,SR.W,SR.H)}
   SR.raf=requestAnimationFrame(srLoop)}
 
@@ -1210,7 +1279,7 @@ function srTutTick(){const el=$('#srTut'),all=$('#srAll');if(!el)return;const no
   const H=$('#harc').getBoundingClientRect(),bw=el.offsetWidth,bh=el.offsetHeight;let x=H.width/2-bw/2,y=H.height*.3,ax=null;
   if(tg){const r=tg.getBoundingClientRect(),cx=r.left+r.width/2-H.left;x=srClamp(cx-bw/2,8,H.width-bw-8);y=below?Math.min(H.height-bh-8,r.bottom-H.top+14):Math.max(8,r.top-H.top-bh-14);ax=srClamp(cx-x,16,bw-16)}
   el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('noarr',ax==null);el.classList.toggle('below',!!below);if(ax!=null)el.style.setProperty('--ax',ax+'px')}
-function srHudDom(){const P=SR.phase,my=srMyTurn(),tl=P==='aim'&&SR.tlEnd?Math.max(0,Math.ceil((SR.tlEnd-Date.now())/1000)):null,t=P==='prep'?'Előkészítés':P==='aim'?(my?(SR.mode==='hot'?SR.v[SR.turn].name:'Te jössz'):'Ellenfél céloz')+(tl!=null?' · '+tl+' s':''):P==='fly'?'Lövés úton':P==='over'?'Vége':P==='drop'?'Utánpótlás':'Becsapódás',e=$('#srTurn');
+function srHudDom(){const P=SR.phase,my=srMyTurn(),tl=P==='aim'&&SR.tlEnd?Math.max(0,Math.ceil((SR.tlEnd-Date.now())/1000)):null,t=P==='prep'?'Előkészítés':P==='aim'?(my?(SR.mode==='hot'?SR.v[SR.turn].name:'Te jössz'):'Ellenfél céloz')+(tl!=null?' · '+tl+' s':''):P==='fly'?'Lövés úton':P==='over'?'Vége':P==='kc'?'Visszajátszás':P==='drop'?'Utánpótlás':'Becsapódás',e=$('#srTurn');
   if(e&&e.textContent!==t)e.textContent=t;if(e)e.classList.toggle('low',tl!=null&&tl<=10&&my);const r=$('#srRound');if(r&&r.textContent!==String(SR.round))r.textContent=SR.round;
   const pn=$('#srPanel'),off=!(my||P==='prep');if(pn&&pn.classList.contains('wait')!==off)pn.classList.toggle('wait',off);
   const f=$('#srFuel'),v=srCtl();if(f)f.style.width=Math.round(v.fuel/SR_FUEL*100)+'%';const fb=$('#srFire');if(fb){const an=srAmmoN(v),tur=v.sys.tur||v.d.tur>=2,rdy=my&&v.ammo[v.sel]>0&&tur;if(fb.classList.contains('rdy')!==rdy)fb.classList.toggle('rdy',rdy);
@@ -1319,7 +1388,7 @@ function srNetPing(){const N=SR.net;if(!N)return;const t0=performance.now();srNe
 const srNetLat=()=>{const r=SR.net&&SR.net.rtt;return r?srClamp((r*.6+60)/1000,.04,1.5):.25};
 function srNetLeave(){const N=SR.net;if(!N)return;SR.net=null;try{N.unsub&&N.unsub()}catch(e){}
   try{const ref=DB.collection('srRooms').doc(N.code);if(N.role===0&&!N.started)ref.delete().catch(()=>{});else{N.q.push({k:'left',u:UID,ts:Date.now(),n:++N.seq});ref.update({ev:srNetEnv(N),ts:srvNow()}).catch(()=>{})}}catch(e){}}
-function srNetGone(){const N=SR.net;if(!N)return;SR.net=null;try{N.unsub&&N.unsub()}catch(e){}
+function srNetGone(){const N=SR.net;if(!N)return;if(SR.kcS){srKcRecStop(true);SR.kcS=null;srKcCls(false);if(SR.kc)SR.kc.done=1;if(SR.phase==='kc')SR.phase='dying'}SR.net=null;try{N.unsub&&N.unsub()}catch(e){}
   if(SR.mode==='net'&&SR.v&&SR.phase!=='over'){SR.phase='over';SR.run=false;srEngLoop(false);const o=$('#srOver');o.innerHTML='<h3>🏳 AZ ELLENFÉL KILÉPETT</h3><p>A párbaj véget ért – a harcmező a tiéd.</p><button class="btn pri" id="srBack">Ellenfélválasztás</button>';o.hidden=false;$('#srPanel').classList.add('off');$('#srBack').onclick=srMenu}
   else toast('Az ellenfél kilépett a szobából.')}
 function srNetPoll(){srNetKeep();if(SR.mode!=='net'||!SR.inbox||!SR.inbox.length)return;const e=SR.inbox[0];
@@ -1329,7 +1398,7 @@ function srNetPoll(){srNetKeep();if(SR.mode!=='net'||!SR.inbox||!SR.inbox.length
   else if(SR.phase==='aim'&&SR.turn!==SR.me){if(SR.paused)srPause(false,true);srPlay(SR.inbox.shift(),false)}}
 
 /* ---------- megnyitás, menü ---------- */
-function srMenu(){srLoaderHum(false,true);SR.v=null;SR.bgK=null;{const h=$('#harc');h&&h.classList.add('srm')}SR.run=false;SR.mode=null;SR.paused=null;srPzShow(false);srEngLoop(false);const s=$('#srStart');if(!s)return;{const b=$('#srPzB');if(b)b.hidden=true;const t=$('#srTurn');if(t)t.textContent='–';const r=$('#srRound');if(r)r.textContent='1'}$('#srOver').hidden=true;$('#srPanel').classList.add('off');srMsg('');
+function srMenu(){srKcRecStop(true);SR.kcS=null;srKcCls(false);srLoaderHum(false,true);SR.v=null;SR.bgK=null;{const h=$('#harc');h&&h.classList.add('srm')}SR.run=false;SR.mode=null;SR.paused=null;srPzShow(false);srEngLoop(false);const s=$('#srStart');if(!s)return;{const b=$('#srPzB');if(b)b.hidden=true;const t=$('#srTurn');if(t)t.textContent='–';const r=$('#srRound');if(r)r.textContent='1'}$('#srOver').hidden=true;$('#srPanel').classList.add('off');srMsg('');
   const sv=srSaveGet(),lvD=['kezdőknek – sokat téved','közepes – pár lövésből belövi magát','profi – gyorsan és pontosan lő'];
   s.innerHTML=`<img class="pzhfull" src="${PZH_FULL||PZH_SPRITE}" alt="" data-st="width:100%;height:auto"><h3>SHOT&amp;RUN</h3>
    <p class="srlead">Két <b>PzH 2000</b> tüzérpárbaja. Felváltva lőtök: mérd be a célt, irányozz, <b>TŰZ</b> – aztán válts állást!</p>
@@ -1404,7 +1473,7 @@ function srOpen(){const el=$('#harc');el.hidden=false;el.classList.add('rk','sr'
   $('#srFire2').onclick=()=>{ac();srFire()};
   let pid=null,lx=0,ly=0,mv=0;cv.addEventListener('pointerdown',e=>{pid=e.pointerId;lx=e.clientX;ly=e.clientY;mv=0;try{cv.setPointerCapture(pid)}catch(x){}});
   cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!SR.v||SR.phase==='fly')return;const dx=e.clientX-lx,dy=e.clientY-ly;mv+=Math.abs(dx)+Math.abs(dy);if(mv<8)return;lx=e.clientX;ly=e.clientY;SR.camFree=true;SR.ovw=false;SR.cam.x=srClamp(SR.cam.x-dx/SR.cam.z,0,SR_W);SR.cam.y=srClamp(SR.cam.y-dy/SR.cam.z,0,760)});
-  const up=e=>{if(e.pointerId!==pid)return;pid=null;if(mv<8&&e.type==='pointerup'&&SR.cine&&SR.cine.skip!==false){SR.cine.t=SR.cine.T;return}if(mv<8&&e.type==='pointerup'&&SR.v){const r=cv.getBoundingClientRect();srFoldTap(e.clientX-r.left,e.clientY-r.top)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  const up=e=>{if(e.pointerId!==pid)return;pid=null;if(mv<8&&e.type==='pointerup'&&SR.kcS){srKcSkip();return}if(mv<8&&e.type==='pointerup'&&SR.cine&&SR.cine.skip!==false){SR.cine.t=SR.cine.T;return}if(mv<8&&e.type==='pointerup'&&SR.v){const r=cv.getBoundingClientRect();srFoldTap(e.clientX-r.left,e.clientY-r.top)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   SR.key=e=>{if(!SR.v||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;const d=e.type==='keydown',s=e.shiftKey?10:1;
     if(SR.paused&&e.key!=='Escape'&&e.key!=='p'&&e.key!=='P')return;
     if(e.key==='a'||e.key==='A'){SR.mv=d?-1:SR.mv===-1?0:SR.mv;return}if(e.key==='d'||e.key==='D'){SR.mv=d?1:SR.mv===1?0:SR.mv;return}if(!d)return;
@@ -1412,7 +1481,7 @@ function srOpen(){const el=$('#harc');el.hidden=false;el.classList.add('rk','sr'
     if(e.key==='ArrowUp')srDial('elev',s);else if(e.key==='ArrowDown')srDial('elev',-s);else if(e.key==='ArrowRight')srDial('trav',s);else if(e.key==='ArrowLeft')srDial('trav',-s);else if(e.key===' '||e.key==='Enter')srFire();else return;e.preventDefault()};
   addEventListener('keydown',SR.key);addEventListener('keyup',SR.key);
   srMenu();SR.lastT=performance.now();cancelAnimationFrame(SR.raf);SR.raf=requestAnimationFrame(srLoop)}
-function srClose(){if(SR.mode==='net'&&SR.v&&SR.phase!=='over'&&SR.net&&!confirm('Kilépsz a párbajból? Az ellenfeled nyer.'))return;
+function srClose(){srKcRecStop(true);SR.kcS=null;if(SR.mode==='net'&&SR.v&&SR.phase!=='over'&&SR.net&&!confirm('Kilépsz a párbajból? Az ellenfeled nyer.'))return;
   try{SR.whN&&SR.whN.disconnect()}catch(e){}SR.whN=null;
   srLoaderHum(false,true);if(SR.fs){SR.fs=0;try{document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch(e){}}
   if(SR.v&&SR.mode!=='net')srSave();SR.paused=null;srNetLeave();SR.run=false;SR.v=null;srEngLoop(false);cancelAnimationFrame(SR.raf);srWake(false);try{SR.ro&&SR.ro.disconnect()}catch(e){}if(SR.key){removeEventListener('keydown',SR.key);removeEventListener('keyup',SR.key)}clearTimeout(SR.msgT);SR.cv=null;

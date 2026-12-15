@@ -2201,3 +2201,8 @@ body.harcon:has(#harc .tkwrap) .toast{bottom:calc(env(safe-area-inset-bottom,0px
  #harc.sr .hover .srobtns .btn{min-height:44px}}
 /* sérülés-chipek: álló telefonon is elférjen mind a 9 (eddig a KEZELŐK levágódott) */
 @media (max-width:420px){.srdmg{gap:2px}.srdmg span{letter-spacing:0;padding:3px 3.5px;font-size:8px}}
+/* Shot&Run 4.70.0: killcam – visszajátszás és megosztás gombok az eredménypanelen */
+#harc.sr .hover .srobtns .srkcrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#harc.sr .hover .srobtns .srkcrow .btn{font-size:15px;min-height:42px;padding:6px 6px 4px}
+@media (orientation:landscape) and (max-height:560px){#harc.sr .hover .srobtns .srkcrow{grid-column:1/-1}}
+#harc.srkc .srcam,#harc.srkc .srmsg,#harc.srkc .srall,#harc.srkc .srfire2,#harc.srkc .sralert{display:none!important}
