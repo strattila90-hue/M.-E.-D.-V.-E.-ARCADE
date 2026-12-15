@@ -13,10 +13,12 @@
 
 # M.E.D.V.E. Arcade
 
-**Aktuális verzió: 4.69.2** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
+**Aktuális verzió: 4.70.0** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
 
 Telepíthető (PWA) játékgyűjtemény katonai témájú mini-játékokkal:
 M.E.D.V.E. H.A.R.C., Meat Grinder, Gidrán Terep, Gidrán Konvoj, Rába Rakodó, SERE Kitörés, Tüzér Kassza, Shot&Run, Tüzér Derby.
+
+**v4.70.0:** **Shot&Run – visszajátszás (killcam) és megosztás.** A meccs végén a játék automatikusan visszajátssza a döntő lövést: a kamera közelről követi a gránátot, a becsapódás előtt lassítás, a találatnál kimerevítés, képregényes felirat („TELITALÁLAT!”, „CSŐTALÁLAT!”, „SMART-TALÁLAT!”) a lövő nevével, a lőszerrel, a távolsággal és azzal, hányadik lövés volt – első lövésre piros „1. LÖVÉSRE!” matricával. Koppintással átugorható (első koppintás: ugrás a becsapódásra, második: vége), az eredménypanelen a „Visszajátszás” gombbal újranézhető. Közben a játék videót rögzít hanggal (MP4 vagy WebM, ahogy a telefon tudja), és egy képkockát is eltesz: a „Videó megosztása” gomb a telefon megosztás-menüjét nyitja meg (Messenger, WhatsApp stb.), ahol a videó nem megy, ott képet küld, asztali gépen letölti. Gép ellen, ketten egy telefonon és online is működik.
 
 **v4.69.2:** **Shot&Run – megjelenés és hibajavítás.** A győzelem/vereség panelen kilógott a hosszú „Új játék ugyanezzel az ellenféllel” gomb (helyette egymás alatti, teljes szélességű gombok, a fő gomb neve „Visszavágó”); fekvő telefonon a panel két oszlopba rendeződik, nem vágódik le az alja. Álló telefonon a sérülés-chipek sora (LÁNC … KEZELŐK) most kifér, a KEZELŐK nem vágódik le. Filmes módban a felső sáv alcíme (pl. „60 × 155 mm gránát · töltőautomata”) nem csúszik rá a „koppints: tovább” feliratra. A menüben és az online menüben nem látszik a kamera (AUTO) gomb. Gépi teszt: gép elleni és kétszemélyes teljes meccsek véletlen irányzással és lőszerrel, álló, fekvő és iPhone SE méreten – JS-hiba és beragadás nélkül.
 
