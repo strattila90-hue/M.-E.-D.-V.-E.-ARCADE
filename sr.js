@@ -537,7 +537,7 @@ function srEnd(){if(SR.mode!=='net')srSaveDel();SR.paused=null;srPzShow(false);S
   else h=`<h3>💀 MEGHALTÁL</h3><p>${SR.noAmmo?'Elfogyott a lőszer, és a te löveged sérült jobban.':'A PzH 2000-ed kiégett. Egy életed volt.'}</p>`;
   SR.noAmmo=false;const used=v=>60-srAmmoN(v);
   o.innerHTML=h+`<div class="rkres"><div><span>${esc(a.name)}<small>${used(a)} lövés</small></span><b class="${a.dead?'neg':''}">${a.dead?'megsemmisült':Math.round(a.hp)+'%'}</b></div><div><span>${esc(b.name)}<small>${used(b)} lövés</small></span><b class="${b.dead?'neg':''}">${b.dead?'megsemmisült':Math.round(b.hp)+'%'}</b></div><div><span>Körök</span><b class="dim">${SR.round}</b></div></div>
-   ${zsDeathHTML('srCont',srCanCont())}<button class="btn pri" id="srAgain">🔁 Új játék ugyanezzel az ellenféllel</button> <button class="btn line" id="srBack">Ellenfélválasztás</button>`;
+   <div class="srobtns">${zsDeathHTML('srCont',srCanCont())}<button class="btn pri" id="srAgain">🔁 Visszavágó<small>új játék ugyanezzel az ellenféllel</small></button><button class="btn line" id="srBack">Ellenfélválasztás</button></div>`;
   o.hidden=false;$('#srPanel').classList.add('off');
   $('#srAgain').onclick=()=>{if(SR.mode==='net'){if(!SR.net){toast('Az ellenfél kilépett.');return}const seed=1+Math.random()*2147483000|0;srNetSend({k:'re',seed});srBegin('net',{...SR.opts.o,seed})}else srBegin(SR.opts.mode,{...SR.opts.o,seed:0})};
   $('#srBack').onclick=()=>{srNetLeave();srMenu()};const cb=$('#srCont');if(cb)cb.onclick=srCont}
@@ -1094,9 +1094,11 @@ function srCineDraw(c,W,H,t){const f=SR.cineF||0;if(f<=0)return;const C=SR.cine,
   if(C&&bh>8){const a=srClamp(Math.min(C.t*3,(C.T-C.t)*3),0,1);c.globalAlpha=a;c.textAlign='center';c.textBaseline='middle';
     const big=Math.min(bh*.62,C.kind==='kill'?40:30);c.font=`400 ${big|0}px ${SR_CFONT}`;c.lineWidth=Math.max(3,big*.14);c.strokeStyle='#000';c.lineJoin='round';
     const col=C.red?'#ff4a3a':C.hot?'#ffd23a':'#f3ecd4',ty=H-bh/2+(C.kind==='kill'?Math.sin(t*30)*(C.t<.6?3:0):0);c.strokeText(C.cap,W/2,ty);c.fillStyle=col;c.fillText(C.cap,W/2,ty);
-    if(C.sub){c.font=`700 ${Math.max(10,bh*.26)|0}px system-ui`;c.fillStyle='rgba(243,236,212,.85)';c.fillText(C.sub,W/2,bh/2)}
-    if(C.slowNow<.9&&SR.mode!=='net'){c.font='800 10px ui-monospace,monospace';c.textAlign='right';c.fillStyle='rgba(255,210,58,.8)';c.fillText('◉ LASSÍTÁS',W-10,bh/2)}
-    c.font='700 9px system-ui';c.textAlign='left';c.fillStyle='rgba(255,255,255,.35)';if(C.skip!==false)c.fillText('koppints: tovább',10,bh/2)}
+    // a felső sáv két szélén a kis feliratok (koppints / lassítás) helyet foglalnak: a középre írt alcím közéjük szorul, nem csúszik rájuk
+    const sk=C.skip!==false,sl=C.slowNow<.9&&SR.mode!=='net';c.font='800 10px ui-monospace,monospace';const rw=sl?c.measureText('◉ LASSÍTÁS').width+14:0;c.font='700 9px system-ui';const lw=sk?c.measureText('koppints: tovább').width+14:0,side=Math.max(lw,rw);
+    if(C.sub){c.font=`700 ${Math.max(10,bh*.26)|0}px system-ui`;c.fillStyle='rgba(243,236,212,.85)';c.fillText(C.sub,W/2,bh/2,Math.max(80,W-2*side-8))}
+    if(sl){c.font='800 10px ui-monospace,monospace';c.textAlign='right';c.fillStyle='rgba(255,210,58,.8)';c.fillText('◉ LASSÍTÁS',W-10,bh/2)}
+    c.font='700 9px system-ui';c.textAlign='left';c.fillStyle='rgba(255,255,255,.35)';if(sk)c.fillText('koppints: tovább',10,bh/2)}
   c.restore()}
 // filmes hangok: mély „braam” (elhangolt fűrészfogak zúgó szűrővel), szívdobogás, a saját löveg felé zuhanó gránát vészjósló süvítése, hörgés
 function srSndBraam(vol,dur){if(!srSnd())return;try{const a=AC,t=a.currentTime+.02,lp=a.createBiquadFilter(),g=a.createGain();lp.type='lowpass';lp.Q.value=6;lp.frequency.setValueAtTime(160,t);lp.frequency.exponentialRampToValueAtTime(1300,t+.35);lp.frequency.exponentialRampToValueAtTime(220,t+dur);
