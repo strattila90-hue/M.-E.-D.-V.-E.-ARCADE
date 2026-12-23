@@ -13,10 +13,12 @@
 
 # M.E.D.V.E. Arcade
 
-**Aktuális verzió: 4.70.0** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
+**Aktuális verzió: 4.70.1** (az app `APP_VER` és a `sw.js` `CACHE` értéke ugyanez; verziónál mindkettőt együtt emeld.)
 
 Telepíthető (PWA) játékgyűjtemény katonai témájú mini-játékokkal:
 M.E.D.V.E. H.A.R.C., Meat Grinder, Gidrán Terep, Gidrán Konvoj, Rába Rakodó, SERE Kitörés, Tüzér Kassza, Shot&Run, Tüzér Derby.
+
+**v4.70.1:** **Offline használat több appal.** Frissítéskor az Arcade már csak a saját régi gyorsítótárát törli; eddig az ugyanazon a címen lévő többi app offline példányát is törölte.
 
 **v4.70.0:** **Shot&Run – visszajátszás (killcam) és megosztás.** A meccs végén a játék automatikusan visszajátssza a döntő lövést: a kamera közelről követi a gránátot, a becsapódás előtt lassítás, a találatnál kimerevítés, képregényes felirat („TELITALÁLAT!”, „CSŐTALÁLAT!”, „SMART-TALÁLAT!”) a lövő nevével, a lőszerrel, a távolsággal és azzal, hányadik lövés volt – első lövésre piros „1. LÖVÉSRE!” matricával. Koppintással átugorható (első koppintás: ugrás a becsapódásra, második: vége), az eredménypanelen a „Visszajátszás” gombbal újranézhető. Közben a játék videót rögzít hanggal (MP4 vagy WebM, ahogy a telefon tudja), és egy képkockát is eltesz: a „Videó megosztása” gomb a telefon megosztás-menüjét nyitja meg (Messenger, WhatsApp stb.), ahol a videó nem megy, ott képet küld, asztali gépen letölti. Gép ellen, ketten egy telefonon és online is működik.
 

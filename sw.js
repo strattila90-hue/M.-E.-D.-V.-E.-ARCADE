@@ -1,6 +1,6 @@
 // M.E.D.V.E. Arcade – offline gyorsítótár + frissítés gomb támogatás.
 // Új verzió: letöltődik, és az app automatikusan átvált rá (játék közben a játék bezárásakor).
-const CACHE = 'medve-arcade-v4.70.0';
+const CACHE = 'medve-arcade-v4.70.1';
 const FBV = '10.14.1';
 const FB_SDK = ['app', 'auth', 'firestore'].map(m => `https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}-compat.js`);
 const SHELL = ['./', './index.html', './app.js', './sr.js', './sere.js', './lv.js', './mg.js', './mgmon.js', './mgico.js', './styles.css', './firebase-config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon-maskable.png', './fonts/font1.woff2', './fonts/font2.woff2', './fonts/font3.woff2', './fonts/font4.woff2', './fonts/font5.woff2', './img/sprite1.webp', './img/sprite2.webp', './img/sprite3.webp', './img/sprite4.webp', './img/sprite5.webp', './img/sprite6.webp', './img/sprite9.webp', './img/sprite10.webp', './img/sprite11.webp'];
@@ -28,7 +28,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('message', e => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE && x.startsWith('medve-arcade-')).map(x => caches.delete(x)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
